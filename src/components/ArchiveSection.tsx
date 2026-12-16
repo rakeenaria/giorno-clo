@@ -85,6 +85,14 @@ export function ArchiveSection() {
     }
   };
 
+  // Preload alternate (front/back) garment views so tap-to-flip swaps instantaneously
+  useEffect(() => {
+    ARCHIVE_ITEMS.forEach((item) => {
+      const img = new Image();
+      img.src = item.alternateImage;
+    });
+  }, []);
+
   // Start centered on middle set's Card Edition Long Sleeve (virtualIndex = 7)
   useEffect(() => {
     const init = () => {
@@ -269,9 +277,9 @@ export function ArchiveSection() {
           aria-label={`${selectedItem.name} ${isSelectedFlipped ? 'alternate view' : 'main view'}`}
           className="relative flex aspect-[402/360] w-full cursor-pointer items-center justify-center overflow-hidden bg-[#f2f2f2] px-6 py-6 focus:outline-none"
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.img
-              key={`${selectedItem.id}-${isSelectedFlipped ? 'alt' : 'main'}`}
+              key={selectedItem.id}
               src={activeStageImage}
               alt={selectedItem.name}
               initial={{ opacity: 0, scale: 0.96 }}
