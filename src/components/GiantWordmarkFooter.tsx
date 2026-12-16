@@ -21,7 +21,7 @@ export function GiantWordmarkFooter() {
       {/* Next Drop Notice & Instagram CTA above GIORNO™ */}
       <div className="px-[22px] pt-[40px] pb-[14px]">
         <p className="font-jetbrains text-[11px] leading-[1.7] font-normal text-white/80">
-          Missed an archived piece? We never restock past drops. Follow our
+          Missed an archived piece? Follow our
           official Instagram for the next drop previews and release dates.
         </p>
 

@@ -1,26 +1,9 @@
-export interface DecalZone {
-  src: string;
-  /** Normalized 3D object-space bounds [xMin, xMax, yMin, yMax] */
-  rect: [number, number, number, number];
-}
-
-export interface Garment3DConfig {
-  modelUrl: string;
-  baseColor: string;
-  initialRotationY: number;
-  frontDecal: DecalZone;
-  backDecal: DecalZone;
-  cuffLeftDecal?: DecalZone;
-  cuffRightDecal?: DecalZone;
-}
-
 export interface ArchiveItem {
   id: string;
   name: string;
   status: string;
   image: string;
   alternateImage: string;
-  model3d: Garment3DConfig;
 }
 
 export const ARCHIVE_ITEMS: ArchiveItem[] = [
@@ -30,19 +13,6 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     status: 'SOLD OUT',
     image: '/images/tee-game-over.webp',
     alternateImage: '/images/tee-game-over-back.webp',
-    model3d: {
-      modelUrl: '/models/boxy-tee.glb',
-      baseColor: '#f7f7f5',
-      initialRotationY: -0.18,
-      frontDecal: {
-        src: '/textures/gameover-front.png',
-        rect: [-0.39, 0.39, -0.18, 0.49],
-      },
-      backDecal: {
-        src: '/textures/gameover-back.png',
-        rect: [0.06, 0.42, -0.74, -0.57],
-      },
-    },
   },
   {
     id: 'card-edition-long-sleeve',
@@ -50,28 +20,6 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     status: 'SOLD OUT',
     image: '/images/tee-card-edition.webp',
     alternateImage: '/images/tee-card-edition-front.webp',
-    model3d: {
-      modelUrl: '/models/long-sleeve.glb',
-      baseColor: '#f7f7f5',
-      // Start showing iconic Joker back print first
-      initialRotationY: Math.PI + 0.18,
-      frontDecal: {
-        src: '/textures/card-front-hem.png',
-        rect: [-0.01, 0.39, -0.62, -0.53],
-      },
-      backDecal: {
-        src: '/textures/card-back.png',
-        rect: [-0.44, 0.44, -0.68, 0.56],
-      },
-      cuffLeftDecal: {
-        src: '/textures/card-cuff-left.png',
-        rect: [-0.88, -0.70, -0.79, -0.66],
-      },
-      cuffRightDecal: {
-        src: '/textures/card-cuff-right.png',
-        rect: [0.70, 0.88, -0.79, -0.66],
-      },
-    },
   },
   {
     id: 'still-special-boxy-tee',
@@ -79,19 +27,6 @@ export const ARCHIVE_ITEMS: ArchiveItem[] = [
     status: 'SOLD OUT',
     image: '/images/tee-still-special.webp',
     alternateImage: '/images/tee-still-special-back.webp',
-    model3d: {
-      modelUrl: '/models/boxy-tee.glb',
-      baseColor: '#482610',
-      initialRotationY: -0.18,
-      frontDecal: {
-        src: '/textures/special-front.png',
-        rect: [-0.42, 0.42, -0.25, 0.43],
-      },
-      backDecal: {
-        src: '/textures/special-back.png',
-        rect: [0.08, 0.42, -0.68, -0.61],
-      },
-    },
   },
 ];
 

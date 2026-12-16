@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ARCHIVE_ITEMS } from '../data/catalog';
-import { GarmentViewer3D } from './GarmentViewer3D';
 
 export function ArchiveSection() {
   const [selectedId, setSelectedId] = useState<string>(ARCHIVE_ITEMS[1].id);
@@ -8,6 +8,9 @@ export function ArchiveSection() {
   const selectedItem =
     ARCHIVE_ITEMS.find((item) => item.id === selectedId) ?? ARCHIVE_ITEMS[1];
   const isSelectedFlipped = Boolean(flippedMap[selectedItem.id]);
+  const activeStageImage = isSelectedFlipped
+    ? selectedItem.alternateImage
+    : selectedItem.image;
 
   const listRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -41,7 +44,7 @@ export function ArchiveSection() {
 
   const handleCardClick = (id: string) => {
     if (id === selectedId) {
-      // Clicking the active garment toggles between front & back on both card thumbnail and 3D view
+      // Clicking the active item toggles front <-> back
       setFlippedMap((prev) => ({ ...prev, [id]: !prev[id] }));
     } else {
       setSelectedId(id);
@@ -85,20 +88,12 @@ export function ArchiveSection() {
     >
       <h2
         id="archive-heading"
-        className="font-sf mb-[20px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
+        className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
       >
         ARCHIVE
       </h2>
 
-      {/* Interactive 3D Garment Preview Stage */}
-      <div className="relative aspect-[402/360] w-full overflow-hidden bg-[#f2f2f2]">
-        <GarmentViewer3D
-          item={selectedItem}
-          showAlternate={isSelectedFlipped}
-        />
-      </div>
-
-      {/* Center-Aligned Horizontally Swipeable 3-Item Archive Product List */}
+      {/* Top: Center-Aligned Horizontally Swipeable 3-Item Archive Product List */}
       <div
         ref={listRef}
         onPointerDown={handlePointerDown}
@@ -106,7 +101,7 @@ export function ArchiveSection() {
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="no-scrollbar mt-[28px] flex w-full cursor-grab flex-nowrap items-start gap-[12px] overflow-x-auto px-[calc(50%-92px)] active:cursor-grabbing touch-pan-x snap-x snap-mandatory"
+        className="no-scrollbar flex w-full cursor-grab flex-nowrap items-start gap-[12px] overflow-x-auto px-[calc(50%-92px)] active:cursor-grabbing touch-pan-x snap-x snap-mandatory"
       >
         {ARCHIVE_ITEMS.map((item) => {
           const isActive = item.id === selectedId;
@@ -157,6 +152,33 @@ export function ArchiveSection() {
           );
         })}
       </div>
+
+      {/* Bottom: Large 2D Garment Preview Stage (also tap-to-flip front/back) */}
+      <button
+        type="button"
+        onClick={() =>
+          setFlippedMap((prev) => ({
+            ...prev,
+            [selectedItem.id]: !prev[selectedItem.id],
+          }))
+        }
+        aria-label={`${selectedItem.name} ${isSelectedFlipped ? 'alternate view' : 'main view'}`}
+        className="relative mt-[28px] flex aspect-[402/360] w-full cursor-pointer items-center justify-center overflow-hidden bg-[#f2f2f2] px-6 py-6 focus:outline-none"
+      >
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={`${selectedItem.id}-${isSelectedFlipped ? 'alt' : 'main'}`}
+            src={activeStageImage}
+            alt={selectedItem.name}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full w-full max-w-[340px] object-contain select-none"
+            draggable={false}
+          />
+        </AnimatePresence>
+      </button>
     </section>
   );
 }
