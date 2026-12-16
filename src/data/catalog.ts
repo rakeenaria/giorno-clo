@@ -40,4 +40,6 @@ export const LOOKBOOK_PHOTOS: { id: string; src: string; alt: string }[] = [
   { id: 'lb-7', src: '/images/lookbook-07.webp', alt: 'Giorno lookbook 07' },
   { id: 'lb-8', src: '/images/lookbook-08.webp', alt: 'Giorno lookbook 08' },
   { id: 'lb-9', src: '/images/lookbook-09.webp', alt: 'Giorno lookbook 09' },
+  { id: 'lb-10', src: '/images/lookbook-10.webp', alt: 'Giorno lookbook 10' },
+  { id: 'lb-11', src: '/images/lookbook-11.webp', alt: 'Giorno lookbook 11' },
 ];
