@@ -193,11 +193,11 @@ export function ArchiveAndLookbook() {
       >
         <ArchiveSection />
 
-        {/* Top of ABOUT Section: Large Mobile-Width Slide Gallery */}
+        {/* Top of ABOUT Section: Large Mobile-Width Slide Gallery + Static Pink Logo */}
         <section
           id="about"
           aria-labelledby="about-heading"
-          className="mt-[96px] w-full bg-white pb-[16px] scroll-mt-[68px]"
+          className="mt-[96px] w-full bg-white pb-[24px] scroll-mt-[68px]"
         >
           <h2
             id="about-heading"
@@ -238,6 +238,16 @@ export function ArchiveAndLookbook() {
                 />
               </div>
             ))}
+          </div>
+
+          {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
+          <div className="mt-[32px] flex items-center justify-center">
+            <img
+              src="/images/logo-stretched.png"
+              alt="Giorno"
+              className="h-[38px] w-auto object-contain select-none"
+              draggable={false}
+            />
           </div>
         </section>
       </div>

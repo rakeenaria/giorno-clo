@@ -43,18 +43,8 @@ export function AboutSection() {
   return (
     <section
       aria-label="About Giorno"
-      className="w-full bg-white px-[22px] pt-[52px] pb-[76px]"
+      className="w-full bg-white px-[22px] pt-[6px] pb-[76px]"
     >
-      {/* Static Pink Stretched Giorno Logo (GIORNO.CLO text removed) */}
-      <div className="mb-[28px] flex items-center justify-center">
-        <img
-          src="/images/logo-stretched.png"
-          alt="Giorno"
-          className="h-[38px] w-auto object-contain select-none"
-          draggable={false}
-        />
-      </div>
-
       {/* First Editorial Paragraph */}
       <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
         Giorno is an independent local clothing label shaped by retro nostalgia,
