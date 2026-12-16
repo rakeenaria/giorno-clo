@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 
 export function AboutSection() {
   const [cardCount, setCardCount] = useState<1 | 2 | 3>(1);
@@ -31,11 +30,21 @@ export function AboutSection() {
     }
   };
 
+  // Pure 2D CSS transforms (no translateZ/backface-visibility GPU layer lock) keep rotated cards razor-sharp
+  const card2Transform =
+    cardCount >= 2 ? 'translate(-6px, 8px) rotate(-10deg)' : 'translate(0px, 0px) rotate(0deg)';
+  const card3Transform =
+    cardCount === 3
+      ? 'translate(-12px, 16px) rotate(-20deg)'
+      : cardCount === 2
+        ? 'translate(-6px, 8px) rotate(-10deg)'
+        : 'translate(0px, 0px) rotate(0deg)';
+
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="w-full bg-white px-[22px] pt-[72px] pb-[72px] scroll-mt-[68px]"
+      className="w-full bg-white px-[22px] pt-[76px] pb-[76px] scroll-mt-[68px]"
     >
       {/* Centered Brand Lockup */}
       <div className="mb-[28px] flex items-center justify-center gap-[10px]">
@@ -76,21 +85,14 @@ export function AboutSection() {
             aria-label={`Giorno Joker card deck (${cardCount} of 3)`}
             className="relative w-full max-w-[156px] cursor-pointer focus:outline-none"
           >
-            {/* Card 3 (backmost, -20deg; no overflow-hidden clip mask to keep text razor sharp) */}
-            <motion.div
-              initial={false}
-              animate={{
-                rotate: cardCount === 3 ? -20 : cardCount === 2 ? -10 : 0,
-                x: cardCount === 3 ? -12 : cardCount === 2 ? -6 : 0,
-                y: cardCount === 3 ? 16 : cardCount === 2 ? 8 : 0,
+            {/* Card 3 (backmost, -20deg, pure 2D transform + tight 3px contact shadow) */}
+            <div
+              style={{
+                transformOrigin: '38% 92%',
+                transform: card3Transform,
                 opacity: cardCount === 3 ? 1 : 0,
               }}
-              transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-              style={{
-                transformOrigin: '38% 92%',
-                backfaceVisibility: 'hidden',
-              }}
-              className="pointer-events-none absolute inset-0 z-10 rounded-[6px] bg-white shadow-[0_1px_5px_rgba(0,0,0,0.14)]"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
               <img
                 src="/images/joker-card.webp"
@@ -99,23 +101,16 @@ export function AboutSection() {
                 className="block h-auto w-full rounded-[6px] object-cover select-none"
                 draggable={false}
               />
-            </motion.div>
+            </div>
 
             {/* Card 2 (middle, -10deg) */}
-            <motion.div
-              initial={false}
-              animate={{
-                rotate: cardCount >= 2 ? -10 : 0,
-                x: cardCount >= 2 ? -6 : 0,
-                y: cardCount >= 2 ? 8 : 0,
-                opacity: cardCount >= 2 ? 1 : 0,
-              }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            <div
               style={{
                 transformOrigin: '38% 92%',
-                backfaceVisibility: 'hidden',
+                transform: card2Transform,
+                opacity: cardCount >= 2 ? 1 : 0,
               }}
-              className="pointer-events-none absolute inset-0 z-20 rounded-[6px] bg-white shadow-[0_1px_5px_rgba(0,0,0,0.14)]"
+              className="pointer-events-none absolute inset-0 z-20 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
               <img
                 src="/images/joker-card.webp"
@@ -124,10 +119,10 @@ export function AboutSection() {
                 className="block h-auto w-full rounded-[6px] object-cover select-none"
                 draggable={false}
               />
-            </motion.div>
+            </div>
 
-            {/* Card 1 (top upright card — no scale transform on click so it stays 100% razor sharp) */}
-            <div className="relative z-30 rounded-[6px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.16)]">
+            {/* Card 1 (top upright card — zero transform, crisp tight shadow) */}
+            <div className="relative z-30 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_4px_rgba(0,0,0,0.18)]">
               <img
                 src="/images/joker-card.webp"
                 alt="Giorno Joker card"

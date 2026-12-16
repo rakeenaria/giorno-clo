@@ -196,7 +196,7 @@ export function ArchiveAndLookbook() {
         {/* Large Mobile-Width Lookbook Slide Gallery */}
         <section
           aria-label="Lookbook gallery"
-          className="mt-[62px] w-full bg-white pb-[16px]"
+          className="mt-[96px] w-full bg-white pb-[16px]"
         >
           <div
             ref={scrollerRef}

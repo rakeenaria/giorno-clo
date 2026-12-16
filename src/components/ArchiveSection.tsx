@@ -81,7 +81,7 @@ export function ArchiveSection() {
     <section
       id="archive"
       aria-labelledby="archive-heading"
-      className="w-full bg-white pt-[76px] pb-[8px] scroll-mt-[68px]"
+      className="w-full bg-white pt-[108px] pb-[8px] scroll-mt-[68px]"
     >
       <h2
         id="archive-heading"
