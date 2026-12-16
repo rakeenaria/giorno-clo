@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ARCHIVE_ITEMS } from '../data/catalog';
 
+const REPEAT_COUNT = 5;
+const MIDDLE_SET = Math.floor(REPEAT_COUNT / 2); // set index 2 (items 6, 7, 8)
+const ITEM_COUNT = ARCHIVE_ITEMS.length;
+const LOOP_ITEMS = Array.from({ length: REPEAT_COUNT }, (_, setIndex) =>
+  ARCHIVE_ITEMS.map((item, itemIndex) => ({
+    item,
+    virtualIndex: setIndex * ITEM_COUNT + itemIndex,
+  }))
+).flat();
+
 export function ArchiveSection() {
   const [selectedId, setSelectedId] = useState<string>(ARCHIVE_ITEMS[1].id);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
@@ -13,7 +23,12 @@ export function ArchiveSection() {
     : selectedItem.image;
 
   const listRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cycleWidthRef = useRef(0);
+  const homeCenterStartRef = useRef(0);
+  const normalizeTimerRef = useRef<number | null>(null);
+  const isAdjustingRef = useRef(false);
+
   const dragRef = useRef({
     active: false,
     moved: false,
@@ -22,33 +37,115 @@ export function ArchiveSection() {
     startScrollLeft: 0,
   });
 
-  const centerCard = (id: string, behavior: ScrollBehavior) => {
+  const getCenteredScrollLeft = (virtualIndex: number) => {
     const list = listRef.current;
-    const card = cardRefs.current[id];
-    if (!list || !card) return;
-    const targetLeft =
-      card.offsetLeft + card.offsetWidth / 2 - list.clientWidth / 2;
-    list.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior,
+    const card = cardRefs.current[virtualIndex];
+    if (!list || !card) return 0;
+    return card.offsetLeft + card.offsetWidth / 2 - list.clientWidth / 2;
+  };
+
+  const measureLoop = () => {
+    const c0 = cardRefs.current[0];
+    const cNextSet = cardRefs.current[ITEM_COUNT];
+    if (!c0 || !cNextSet) return;
+    cycleWidthRef.current = cNextSet.offsetLeft - c0.offsetLeft;
+    homeCenterStartRef.current = getCenteredScrollLeft(MIDDLE_SET * ITEM_COUNT);
+  };
+
+  const silentShiftScroll = (delta: number) => {
+    const list = listRef.current;
+    if (!list || delta === 0) return;
+    isAdjustingRef.current = true;
+    const prevSnap = list.style.scrollSnapType;
+    list.style.scrollSnapType = 'none';
+    list.scrollLeft += delta;
+    // Force layout flush before re-enabling snap so browser does not animate the jump
+    void list.offsetLeft;
+    list.style.scrollSnapType = prevSnap;
+    requestAnimationFrame(() => {
+      isAdjustingRef.current = false;
     });
   };
 
-  // Start centered on the default middle item (Card Edition Long Sleeve)
+  const normalizeIntoMiddleSet = () => {
+    const list = listRef.current;
+    const cycleW = cycleWidthRef.current;
+    if (!list || cycleW <= 0) return;
+
+    const minSafe = homeCenterStartRef.current - cycleW * 0.5;
+    const maxSafe = homeCenterStartRef.current + cycleW * 1.5;
+
+    if (list.scrollLeft < minSafe) {
+      const steps = Math.ceil((minSafe - list.scrollLeft) / cycleW);
+      silentShiftScroll(steps * cycleW);
+    } else if (list.scrollLeft > maxSafe) {
+      const steps = Math.ceil((list.scrollLeft - maxSafe) / cycleW);
+      silentShiftScroll(-steps * cycleW);
+    }
+  };
+
+  // Start centered on middle set's Card Edition Long Sleeve (virtualIndex = 7)
   useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      centerCard(ARCHIVE_ITEMS[1].id, 'instant' as ScrollBehavior);
-    });
-    return () => cancelAnimationFrame(raf);
+    const init = () => {
+      measureLoop();
+      const list = listRef.current;
+      if (!list) return;
+      const startLeft = getCenteredScrollLeft(MIDDLE_SET * ITEM_COUNT + 1);
+      list.scrollTo({ left: startLeft, behavior: 'instant' as ScrollBehavior });
+    };
+
+    const raf = requestAnimationFrame(init);
+    window.addEventListener('resize', measureLoop, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measureLoop);
+      if (normalizeTimerRef.current !== null) {
+        window.clearTimeout(normalizeTimerRef.current);
+      }
+    };
   }, []);
 
-  const handleCardClick = (id: string) => {
+  const handleListScroll = () => {
+    if (isAdjustingRef.current) return;
+    const list = listRef.current;
+    const cycleW = cycleWidthRef.current;
+    if (!list || cycleW <= 0) return;
+
+    // Immediate wrap if user flicks far toward either outer set (sets 0 or 4)
+    const hardMin = homeCenterStartRef.current - cycleW * 1.25;
+    const hardMax = homeCenterStartRef.current + cycleW * 2.25;
+    if (list.scrollLeft < hardMin) {
+      silentShiftScroll(cycleW * 2);
+      return;
+    }
+    if (list.scrollLeft > hardMax) {
+      silentShiftScroll(-cycleW * 2);
+      return;
+    }
+
+    // Re-center silently into the middle set once scrolling settles
+    if (normalizeTimerRef.current !== null) {
+      window.clearTimeout(normalizeTimerRef.current);
+    }
+    normalizeTimerRef.current = window.setTimeout(() => {
+      normalizeIntoMiddleSet();
+      normalizeTimerRef.current = null;
+    }, 160);
+  };
+
+  const handleCardClick = (id: string, virtualIndex: number) => {
+    const list = listRef.current;
+    if (list) {
+      list.scrollTo({
+        left: getCenteredScrollLeft(virtualIndex),
+        behavior: 'smooth',
+      });
+    }
+
     if (id === selectedId) {
-      // Clicking the active item toggles front <-> back
       setFlippedMap((prev) => ({ ...prev, [id]: !prev[id] }));
     } else {
       setSelectedId(id);
-      centerCard(id, 'smooth');
     }
   };
 
@@ -93,26 +190,27 @@ export function ArchiveSection() {
         ARCHIVE
       </h2>
 
-      {/* Top: Center-Aligned Horizontally Swipeable 3-Item Archive Product List */}
+      {/* Top: Infinite Looping, Center-Aligned Swipeable Archive Product List */}
       <div
         ref={listRef}
+        onScroll={handleListScroll}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="no-scrollbar flex w-full cursor-grab flex-nowrap items-start gap-[12px] overflow-x-auto px-[calc(50%-92px)] active:cursor-grabbing touch-pan-x snap-x snap-mandatory"
+        className="no-scrollbar flex w-full cursor-grab flex-nowrap items-start gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x snap-x snap-mandatory"
       >
-        {ARCHIVE_ITEMS.map((item) => {
+        {LOOP_ITEMS.map(({ item, virtualIndex }) => {
           const isActive = item.id === selectedId;
           const isFlipped = Boolean(flippedMap[item.id]);
           const displaySrc = isFlipped ? item.alternateImage : item.image;
 
           return (
             <button
-              key={item.id}
+              key={virtualIndex}
               ref={(el) => {
-                cardRefs.current[item.id] = el;
+                cardRefs.current[virtualIndex] = el;
               }}
               type="button"
               onClick={() => {
@@ -120,7 +218,7 @@ export function ArchiveSection() {
                   dragRef.current.moved = false;
                   return;
                 }
-                handleCardClick(item.id);
+                handleCardClick(item.id, virtualIndex);
               }}
               aria-pressed={isActive}
               className="group flex w-[184px] shrink-0 snap-center cursor-pointer flex-col items-center text-center focus:outline-none"
