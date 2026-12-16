@@ -13,9 +13,16 @@ const LOOP_ITEMS = Array.from({ length: REPEAT_COUNT }, (_, setIndex) =>
   }))
 ).flat();
 
+const SIZE_CHART_ROWS = [
+  { size: 'M', width: 54, height: 64 },
+  { size: 'L', width: 60, height: 67 },
+  { size: 'XL', width: 64, height: 70 },
+] as const;
+
 export function ArchiveSection() {
   const [selectedId, setSelectedId] = useState<string>(ARCHIVE_ITEMS[1].id);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const selectedItem =
     ARCHIVE_ITEMS.find((item) => item.id === selectedId) ?? ARCHIVE_ITEMS[1];
   const isSelectedFlipped = Boolean(flippedMap[selectedItem.id]);
@@ -291,6 +298,87 @@ export function ArchiveSection() {
             />
           </AnimatePresence>
         </button>
+      </Reveal>
+
+      {/* Collapsible Size Chart (hidden by default, click to expand) */}
+      <Reveal delay={180} className="mt-[20px] px-[22px]">
+        <div className="w-full border-y border-black/15">
+          <button
+            type="button"
+            onClick={() => setSizeChartOpen((prev) => !prev)}
+            aria-expanded={sizeChartOpen}
+            aria-controls="archive-size-chart"
+            className="flex w-full cursor-pointer items-center justify-between py-[13px] text-left focus:outline-none"
+          >
+            <span className="font-sf text-[11.5px] font-medium tracking-[0.06em] text-black">
+              SIZE CHART
+            </span>
+            <span
+              aria-hidden="true"
+              className="relative flex h-[12px] w-[12px] items-center justify-center"
+            >
+              <span className="block h-[1.25px] w-full bg-black" />
+              <span
+                className={`absolute block h-full w-[1.25px] bg-black transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  sizeChartOpen ? 'rotate-90 scale-y-0' : 'rotate-0 scale-y-100'
+                }`}
+              />
+            </span>
+          </button>
+
+          <AnimatePresence initial={false}>
+            {sizeChartOpen && (
+              <motion.div
+                id="archive-size-chart"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="pb-[14px]">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="border-b border-black/10">
+                        <th className="font-sf py-[8px] text-left text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                          SIZE
+                        </th>
+                        <th className="font-sf py-[8px] text-center text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                          WIDTH (CM)
+                        </th>
+                        <th className="font-sf py-[8px] text-right text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                          HEIGHT (CM)
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {SIZE_CHART_ROWS.map((row, idx) => (
+                        <tr
+                          key={row.size}
+                          className={
+                            idx < SIZE_CHART_ROWS.length - 1
+                              ? 'border-b border-black/[0.06]'
+                              : ''
+                          }
+                        >
+                          <td className="font-sf py-[9px] text-left text-[12px] font-medium text-black">
+                            {row.size}
+                          </td>
+                          <td className="font-sf py-[9px] text-center text-[12px] font-normal tabular-nums text-[#222222]">
+                            {row.width}
+                          </td>
+                          <td className="font-sf py-[9px] text-right text-[12px] font-normal tabular-nums text-[#222222]">
+                            {row.height}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </Reveal>
     </section>
   );
