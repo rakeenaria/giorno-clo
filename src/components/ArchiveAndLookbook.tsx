@@ -1,0 +1,238 @@
+import { useEffect, useRef, useState } from 'react';
+import { LOOKBOOK_PHOTOS } from '../data/catalog';
+import { ArchiveSection } from './ArchiveSection';
+
+const NAVBAR_HEIGHT = 68;
+const SCROLL_RATIO = 0.72;
+
+export function ArchiveAndLookbook() {
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const [metrics, setMetrics] = useState({
+    blockHeight: 1120,
+    maxScrollLeft: 2600,
+    stickyTop: -246,
+  });
+
+  const isProgrammaticScrollRef = useRef(false);
+  const userInteractingRef = useRef(false);
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    startScrollLeft: number;
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startScrollLeft: 0,
+  });
+
+  useEffect(() => {
+    const measure = () => {
+      const sticky = stickyRef.current;
+      const scroller = scrollerRef.current;
+      if (!sticky || !scroller) return;
+
+      const blockHeight = sticky.offsetHeight || 1120;
+      const maxScrollLeft = Math.max(
+        0,
+        scroller.scrollWidth - scroller.clientWidth
+      );
+      const vh = window.innerHeight || 874;
+      // Anchor the bottom of [Archive + Lookbook] to the bottom of the mobile screen
+      // so the large Lookbook slide sits at the bottom while Archive remains visible above it.
+      const stickyTop = Math.min(NAVBAR_HEIGHT, vh - blockHeight);
+
+      setMetrics({ blockHeight, maxScrollLeft, stickyTop });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (stickyRef.current) ro.observe(stickyRef.current);
+    if (scrollerRef.current) ro.observe(scrollerRef.current);
+    window.addEventListener('resize', measure, { passive: true });
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  const extraRunway = Math.round(metrics.maxScrollLeft * SCROLL_RATIO);
+  const runwayHeight = metrics.blockHeight + extraRunway;
+
+  // Bidirectional scroll-linked horizontal slide (works both scrolling down AND back up)
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      const runway = runwayRef.current;
+      const scroller = scrollerRef.current;
+      if (!runway || !scroller) return;
+
+      const rect = runway.getBoundingClientRect();
+      const travel = rect.height - metrics.blockHeight;
+      const scrolled = metrics.stickyTop - rect.top;
+      const progress =
+        travel > 0 ? Math.min(1, Math.max(0, scrolled / travel)) : 0;
+
+      if (!userInteractingRef.current && metrics.maxScrollLeft > 0) {
+        const targetLeft = progress * metrics.maxScrollLeft;
+        if (Math.abs(scroller.scrollLeft - targetLeft) > 0.5) {
+          isProgrammaticScrollRef.current = true;
+          scroller.scrollLeft = targetLeft;
+          requestAnimationFrame(() => {
+            isProgrammaticScrollRef.current = false;
+          });
+        }
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [metrics]);
+
+  // Keep vertical progress synced when user manually swipes/drags the gallery horizontally while pinned
+  const handleHorizontalScroll = () => {
+    if (isProgrammaticScrollRef.current) return;
+
+    const runway = runwayRef.current;
+    const scroller = scrollerRef.current;
+    if (!runway || !scroller || metrics.maxScrollLeft <= 0) return;
+
+    const rect = runway.getBoundingClientRect();
+    const travel = rect.height - metrics.blockHeight;
+    if (travel <= 0) return;
+
+    const isPinnedZone =
+      rect.top <= metrics.stickyTop + 24 &&
+      rect.bottom >= (window.innerHeight || 874) - 24;
+
+    if (isPinnedZone) {
+      const hProgress = Math.min(
+        1,
+        Math.max(0, scroller.scrollLeft / metrics.maxScrollLeft)
+      );
+      const runwayDocTop = rect.top + window.scrollY;
+      const targetScrollY =
+        runwayDocTop - metrics.stickyTop + hProgress * travel;
+
+      if (Math.abs(window.scrollY - targetScrollY) > 2) {
+        window.scrollTo({
+          top: targetScrollY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') {
+      userInteractingRef.current = true;
+      return;
+    }
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    userInteractingRef.current = true;
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startScrollLeft: scroller.scrollLeft,
+    };
+    scroller.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    scroller.scrollLeft = dragStateRef.current.startScrollLeft - dx;
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStateRef.current.active && scrollerRef.current) {
+      try {
+        scrollerRef.current.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore if capture already released
+      }
+      dragStateRef.current.active = false;
+    }
+    setTimeout(() => {
+      userInteractingRef.current = false;
+    }, 180);
+  };
+
+  return (
+    <div
+      ref={runwayRef}
+      className="relative w-full bg-white"
+      style={{ height: `${runwayHeight}px` }}
+    >
+      <div
+        ref={stickyRef}
+        className="sticky w-full bg-white"
+        style={{ top: `${metrics.stickyTop}px` }}
+      >
+        <ArchiveSection />
+
+        {/* Large Mobile-Width Lookbook Slide Gallery */}
+        <section
+          aria-label="Lookbook gallery"
+          className="mt-[62px] w-full bg-white pb-[16px]"
+        >
+          <div
+            ref={scrollerRef}
+            onScroll={handleHorizontalScroll}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
+            onTouchStart={() => {
+              userInteractingRef.current = true;
+            }}
+            onTouchEnd={() => {
+              setTimeout(() => {
+                userInteractingRef.current = false;
+              }, 260);
+            }}
+            className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
+          >
+            {LOOKBOOK_PHOTOS.map((photo) => (
+              <div
+                key={photo.id}
+                className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center select-none pointer-events-none"
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

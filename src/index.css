@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sf: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+  --font-archivo: "Archivo", sans-serif;
+  --font-mono-jb: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sf);
+    scroll-behavior: smooth;
+    background-color: #f5f5f5;
+    color: #000000;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+  }
+
+  @media (max-width: 480px) {
+    html,
+    body {
+      background-color: #ffffff;
+    }
+  }
+}
+
+.font-sf {
+  font-family: var(--font-sf);
+}
+
+.font-archivo {
+  font-family: var(--font-archivo);
+}
+
+.font-jetbrains {
+  font-family: var(--font-mono-jb);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes giorno-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-giorno-marquee {
+  animation: giorno-marquee-left 14s linear infinite;
+  will-change: transform;
+}
+
+@keyframes logo-3d-spin {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+.logo-3d-stage {
+  perspective: 520px;
+}
+
+.logo-3d-spinner {
+  transform-style: preserve-3d;
+  animation: logo-3d-spin 5.5s linear infinite;
+  will-change: transform;
+}
