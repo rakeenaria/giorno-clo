@@ -1,3 +1,5 @@
+import { Reveal } from './Reveal';
+
 function WordmarkTrack() {
   return (
     <div className="flex shrink-0 items-start whitespace-nowrap">
@@ -17,42 +19,58 @@ function WordmarkTrack() {
 
 export function GiantWordmarkFooter() {
   return (
-    <footer className="w-full bg-black text-white">
+    <footer className="w-full overflow-hidden bg-black text-white">
       {/* Next Drop Notice & Instagram CTA above GIORNO™ */}
       <div className="px-[22px] pt-[40px] pb-[14px]">
-        <p className="font-jetbrains text-[11px] leading-[1.7] font-normal text-white/80">
-          Missed an archived piece? Follow our
-          official Instagram for the next drop previews and release dates.
-        </p>
+        <Reveal delay={0} yOffset={24}>
+          <p className="font-jetbrains text-[11px] leading-[1.7] font-normal text-white/80">
+            Missed an archived piece? We never restock past drops. Follow our
+            official Instagram for the next drop previews and release dates.
+          </p>
+        </Reveal>
 
-        <a
-          href="https://www.instagram.com/giorno.clo/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-jetbrains mt-[18px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
-        >
-          <span>FOLLOW @GIORNO.CLO</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <Reveal delay={90} yOffset={24}>
+          <a
+            href="https://www.instagram.com/giorno.clo/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-jetbrains mt-[18px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
+          >
+            <span>FOLLOW @GIORNO.CLO</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </Reveal>
       </div>
 
       {/* Infinite Auto-Looping Leftward GIORNO™ Marquee */}
-      <div
-        aria-label="GIORNO"
-        className="w-full overflow-hidden pt-[22px] pb-[20px] select-none"
-      >
-        <div className="animate-giorno-marquee flex w-max">
-          <WordmarkTrack />
-          <WordmarkTrack />
+      <Reveal delay={140} yOffset={24}>
+        <div
+          aria-label="GIORNO"
+          className="w-full overflow-hidden pt-[22px] pb-[20px] select-none"
+        >
+          <div className="animate-giorno-marquee flex w-max">
+            <WordmarkTrack />
+            <WordmarkTrack />
+          </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Bottom Copyright & Instagram Row (JetBrains Mono) */}
-      <div className="flex h-[42px] w-full items-center justify-between px-[14px]">
-        <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
-          © 2026 giorno.clo
-        </span>
-      </div>
+      <Reveal delay={180} yOffset={16}>
+        <div className="flex h-[42px] w-full items-center justify-between px-[14px]">
+          <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
+            © 2026 giorno.clo
+          </span>
+          <a
+            href="https://www.instagram.com/giorno.clo/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95 transition-opacity hover:opacity-70"
+          >
+            @giorno.clo
+          </a>
+        </div>
+      </Reveal>
     </footer>
   );
 }

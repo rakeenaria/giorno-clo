@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Reveal } from './Reveal';
 
 export function AboutSection() {
   const [cardCount, setCardCount] = useState<1 | 2 | 3>(1);
@@ -46,77 +47,83 @@ export function AboutSection() {
       className="w-full bg-white px-[22px] pt-[6px] pb-[76px]"
     >
       {/* First Editorial Paragraph */}
-      <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
-        Giorno is an independent local clothing label shaped by retro nostalgia,
-        bold graphic storytelling, and deliberate scarcity. From pixelated
-        handheld screens to vintage playing cards, every piece begins as
-        original artwork before it ever meets heavyweight cotton.
-      </p>
+      <Reveal delay={0}>
+        <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
+          Giorno is an independent local clothing label shaped by retro nostalgia,
+          bold graphic storytelling, and deliberate scarcity. From pixelated
+          handheld screens to vintage playing cards, every piece begins as
+          original artwork before it ever meets heavyweight cotton.
+        </p>
+      </Reveal>
 
       {/* Split Row: Original Text & Card Proportions (fanned cards cleanly overlay text) */}
       <div className="mt-[28px] grid grid-cols-[1.12fr_0.88fr] items-start gap-[18px]">
-        <p className="font-sf relative z-0 text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
-          Every Giorno graphic release is produced in a single limited run. No
-          reprints, no second waves, ensuring each archived piece holds lasting
-          cultural value for everyone who owns it.
-        </p>
+        <Reveal delay={90} className="relative z-0">
+          <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
+            Every Giorno graphic release is produced in a single limited run. No
+            reprints, no second waves, ensuring each archived piece holds lasting
+            cultural value for everyone who owns it.
+          </p>
+        </Reveal>
 
-        <div className="relative z-10 flex justify-end">
-          <button
-            type="button"
-            onClick={handleCardClick}
-            aria-label={`Giorno Joker card deck (${cardCount} of 3)`}
-            className="relative w-full max-w-[156px] cursor-pointer focus:outline-none"
-          >
-            {/* Card 3 (backmost, -20deg, pure 2D transform + tight contact shadow) */}
-            <div
-              style={{
-                transformOrigin: '38% 92%',
-                transform: card3Transform,
-                opacity: cardCount === 3 ? 1 : 0,
-              }}
-              className="pointer-events-none absolute inset-0 z-10 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        <Reveal delay={160} className="relative z-10">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleCardClick}
+              aria-label={`Giorno Joker card deck (${cardCount} of 3)`}
+              className="relative w-full max-w-[156px] cursor-pointer focus:outline-none"
             >
-              <img
-                src="/images/joker-card.webp"
-                alt=""
-                aria-hidden="true"
-                className="block h-auto w-full rounded-[6px] object-cover select-none"
-                draggable={false}
-              />
-            </div>
+              {/* Card 3 (backmost, -20deg, pure 2D transform + tight contact shadow) */}
+              <div
+                style={{
+                  transformOrigin: '38% 92%',
+                  transform: card3Transform,
+                  opacity: cardCount === 3 ? 1 : 0,
+                }}
+                className="pointer-events-none absolute inset-0 z-10 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <img
+                  src="/images/joker-card.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="block h-auto w-full rounded-[6px] object-cover select-none"
+                  draggable={false}
+                />
+              </div>
 
-            {/* Card 2 (middle, -10deg) */}
-            <div
-              style={{
-                transformOrigin: '38% 92%',
-                transform: card2Transform,
-                opacity: cardCount >= 2 ? 1 : 0,
-              }}
-              className="pointer-events-none absolute inset-0 z-20 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            >
-              <img
-                src="/images/joker-card.webp"
-                alt=""
-                aria-hidden="true"
-                className="block h-auto w-full rounded-[6px] object-cover select-none"
-                draggable={false}
-              />
-            </div>
+              {/* Card 2 (middle, -10deg) */}
+              <div
+                style={{
+                  transformOrigin: '38% 92%',
+                  transform: card2Transform,
+                  opacity: cardCount >= 2 ? 1 : 0,
+                }}
+                className="pointer-events-none absolute inset-0 z-20 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <img
+                  src="/images/joker-card.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="block h-auto w-full rounded-[6px] object-cover select-none"
+                  draggable={false}
+                />
+              </div>
 
-            {/* Card 1 (top upright card — zero transform, crisp tight shadow) */}
-            <div className="relative z-30 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_4px_rgba(0,0,0,0.18)]">
-              <img
-                src="/images/joker-card.webp"
-                alt="Giorno Joker card"
-                loading="lazy"
-                decoding="async"
-                className="block h-auto w-full rounded-[6px] object-cover select-none"
-                draggable={false}
-              />
-            </div>
-          </button>
-        </div>
+              {/* Card 1 (top upright card — zero transform, crisp tight shadow) */}
+              <div className="relative z-30 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_4px_rgba(0,0,0,0.18)]">
+                <img
+                  src="/images/joker-card.webp"
+                  alt="Giorno Joker card"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full rounded-[6px] object-cover select-none"
+                  draggable={false}
+                />
+              </div>
+            </button>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOOKBOOK_PHOTOS } from '../data/catalog';
 import { ArchiveSection } from './ArchiveSection';
+import { Reveal } from './Reveal';
 
 const NAVBAR_HEIGHT = 68;
 const SCROLL_RATIO = 0.72;
@@ -199,56 +200,62 @@ export function ArchiveAndLookbook() {
           aria-labelledby="about-heading"
           className="mt-[96px] w-full bg-white pb-[24px] scroll-mt-[68px]"
         >
-          <h2
-            id="about-heading"
-            className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
-          >
-            ABOUT
-          </h2>
+          <Reveal delay={0}>
+            <h2
+              id="about-heading"
+              className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
+            >
+              ABOUT
+            </h2>
+          </Reveal>
 
-          <div
-            ref={scrollerRef}
-            onScroll={handleHorizontalScroll}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerEnd}
-            onPointerCancel={handlePointerEnd}
-            onTouchStart={() => {
-              userInteractingRef.current = true;
-            }}
-            onTouchEnd={() => {
-              setTimeout(() => {
-                userInteractingRef.current = false;
-              }, 260);
-            }}
-            className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
-          >
-            {LOOKBOOK_PHOTOS.map((photo) => (
-              <div
-                key={photo.id}
-                className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center select-none pointer-events-none"
-                  draggable={false}
-                />
-              </div>
-            ))}
-          </div>
+          <Reveal delay={80}>
+            <div
+              ref={scrollerRef}
+              onScroll={handleHorizontalScroll}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+              onTouchStart={() => {
+                userInteractingRef.current = true;
+              }}
+              onTouchEnd={() => {
+                setTimeout(() => {
+                  userInteractingRef.current = false;
+                }, 260);
+              }}
+              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
+            >
+              {LOOKBOOK_PHOTOS.map((photo) => (
+                <div
+                  key={photo.id}
+                  className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center select-none pointer-events-none"
+                    draggable={false}
+                  />
+                </div>
+              ))}
+            </div>
+          </Reveal>
 
           {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
-          <div className="mt-[32px] flex items-center justify-center">
-            <img
-              src="/images/logo-stretched.png"
-              alt="Giorno"
-              className="h-[38px] w-auto object-contain select-none"
-              draggable={false}
-            />
-          </div>
+          <Reveal delay={130} yOffset={24} className="mt-[32px]">
+            <div className="flex items-center justify-center">
+              <img
+                src="/images/logo-stretched.png"
+                alt="Giorno"
+                className="h-[38px] w-auto object-contain select-none"
+                draggable={false}
+              />
+            </div>
+          </Reveal>
         </section>
       </div>
     </div>
