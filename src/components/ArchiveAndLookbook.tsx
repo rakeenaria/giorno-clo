@@ -18,6 +18,7 @@ export function ArchiveAndLookbook() {
   });
 
   const isProgrammaticScrollRef = useRef(false);
+  const lastProgrammaticLeftRef = useRef(0);
   const userInteractingRef = useRef(false);
   const dragStateRef = useRef<{
     active: boolean;
@@ -84,6 +85,7 @@ export function ArchiveAndLookbook() {
         const targetLeft = progress * metrics.maxScrollLeft;
         if (Math.abs(scroller.scrollLeft - targetLeft) > 0.5) {
           isProgrammaticScrollRef.current = true;
+          lastProgrammaticLeftRef.current = targetLeft;
           scroller.scrollLeft = targetLeft;
           requestAnimationFrame(() => {
             isProgrammaticScrollRef.current = false;
@@ -115,6 +117,14 @@ export function ArchiveAndLookbook() {
     const runway = runwayRef.current;
     const scroller = scrollerRef.current;
     if (!runway || !scroller || metrics.maxScrollLeft <= 0) return;
+
+    // Ignore late-firing scroll events caused by our own vertical->horizontal sync
+    if (
+      !userInteractingRef.current &&
+      Math.abs(scroller.scrollLeft - lastProgrammaticLeftRef.current) < 2
+    ) {
+      return;
+    }
 
     const rect = runway.getBoundingClientRect();
     const travel = rect.height - metrics.blockHeight;
@@ -184,11 +194,13 @@ export function ArchiveAndLookbook() {
   return (
     <div
       ref={runwayRef}
+      data-sticky-runway
       className="relative w-full bg-white"
       style={{ height: `${runwayHeight}px` }}
     >
       <div
         ref={stickyRef}
+        data-sticky-content
         className="sticky w-full bg-white"
         style={{ top: `${metrics.stickyTop}px` }}
       >
