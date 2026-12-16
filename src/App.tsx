@@ -1,7 +1,6 @@
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ArchiveAndLookbook } from './components/ArchiveAndLookbook';
-import { AboutSection } from './components/AboutSection';
 import { GiantWordmarkFooter } from './components/GiantWordmarkFooter';
 
 export function App() {
@@ -13,7 +12,6 @@ export function App() {
         <main>
           <Hero />
           <ArchiveAndLookbook />
-          <AboutSection />
         </main>
         <GiantWordmarkFooter />
       </div>

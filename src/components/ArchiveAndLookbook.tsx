@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOOKBOOK_PHOTOS } from '../data/catalog';
 import { ArchiveSection } from './ArchiveSection';
+import { AboutSection } from './AboutSection';
 import { Reveal } from './Reveal';
 
 const NAVBAR_HEIGHT = 68;
@@ -12,9 +13,8 @@ export function ArchiveAndLookbook() {
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const [metrics, setMetrics] = useState({
-    blockHeight: 1120,
+    blockHeight: 980,
     maxScrollLeft: 2600,
-    stickyTop: -246,
   });
 
   const isProgrammaticScrollRef = useRef(false);
@@ -38,17 +38,13 @@ export function ArchiveAndLookbook() {
       const scroller = scrollerRef.current;
       if (!sticky || !scroller) return;
 
-      const blockHeight = sticky.offsetHeight || 1120;
+      const blockHeight = sticky.offsetHeight || 980;
       const maxScrollLeft = Math.max(
         0,
         scroller.scrollWidth - scroller.clientWidth
       );
-      const vh = window.innerHeight || 874;
-      // Anchor the bottom of [Archive + Lookbook] to the bottom of the mobile screen
-      // so the large Lookbook slide sits at the bottom while Archive remains visible above it.
-      const stickyTop = Math.min(NAVBAR_HEIGHT, vh - blockHeight);
 
-      setMetrics({ blockHeight, maxScrollLeft, stickyTop });
+      setMetrics({ blockHeight, maxScrollLeft });
     };
 
     measure();
@@ -77,7 +73,7 @@ export function ArchiveAndLookbook() {
 
       const rect = runway.getBoundingClientRect();
       const travel = rect.height - metrics.blockHeight;
-      const scrolled = metrics.stickyTop - rect.top;
+      const scrolled = NAVBAR_HEIGHT - rect.top;
       const progress =
         travel > 0 ? Math.min(1, Math.max(0, scrolled / travel)) : 0;
 
@@ -131,8 +127,8 @@ export function ArchiveAndLookbook() {
     if (travel <= 0) return;
 
     const isPinnedZone =
-      rect.top <= metrics.stickyTop + 24 &&
-      rect.bottom >= (window.innerHeight || 874) - 24;
+      rect.top <= NAVBAR_HEIGHT + 24 &&
+      rect.bottom >= NAVBAR_HEIGHT + metrics.blockHeight - 24;
 
     if (isPinnedZone) {
       const hProgress = Math.min(
@@ -141,7 +137,7 @@ export function ArchiveAndLookbook() {
       );
       const runwayDocTop = rect.top + window.scrollY;
       const targetScrollY =
-        runwayDocTop - metrics.stickyTop + hProgress * travel;
+        runwayDocTop - NAVBAR_HEIGHT + hProgress * travel;
 
       if (Math.abs(window.scrollY - targetScrollY) > 2) {
         window.scrollTo({
@@ -192,84 +188,87 @@ export function ArchiveAndLookbook() {
   };
 
   return (
-    <div
-      ref={runwayRef}
-      data-sticky-runway
-      className="relative w-full bg-white"
-      style={{ height: `${runwayHeight}px` }}
-    >
+    <>
+      <ArchiveSection />
+
       <div
-        ref={stickyRef}
-        data-sticky-content
-        className="sticky w-full bg-white"
-        style={{ top: `${metrics.stickyTop}px` }}
+        ref={runwayRef}
+        data-sticky-runway
+        className="relative mt-[68px] w-full bg-white"
+        style={{ height: `${runwayHeight}px` }}
       >
-        <ArchiveSection />
-
-        {/* Top of ABOUT Section: Large Mobile-Width Slide Gallery + Static Pink Logo */}
-        <section
-          id="about"
-          aria-labelledby="about-heading"
-          className="mt-[96px] w-full bg-white pb-[24px] scroll-mt-[68px]"
+        <div
+          ref={stickyRef}
+          data-sticky-content
+          className="sticky top-[68px] w-full bg-white"
         >
-          <Reveal delay={0}>
-            <h2
-              id="about-heading"
-              className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
-            >
-              ABOUT
-            </h2>
-          </Reveal>
+          {/* Top of ABOUT Section: Heading + Large Mobile-Width Slide Gallery + Static Pink Logo */}
+          <section
+            id="about"
+            aria-labelledby="about-heading"
+            className="w-full bg-white pt-[28px] pb-[24px] scroll-mt-[68px]"
+          >
+            <Reveal delay={0}>
+              <h2
+                id="about-heading"
+                className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
+              >
+                ABOUT
+              </h2>
+            </Reveal>
 
-          <Reveal delay={80}>
-            <div
-              ref={scrollerRef}
-              onScroll={handleHorizontalScroll}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerEnd}
-              onPointerCancel={handlePointerEnd}
-              onTouchStart={() => {
-                userInteractingRef.current = true;
-              }}
-              onTouchEnd={() => {
-                setTimeout(() => {
-                  userInteractingRef.current = false;
-                }, 260);
-              }}
-              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
-            >
-              {LOOKBOOK_PHOTOS.map((photo) => (
-                <div
-                  key={photo.id}
-                  className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
-                >
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center select-none pointer-events-none"
-                    draggable={false}
-                  />
-                </div>
-              ))}
-            </div>
-          </Reveal>
+            <Reveal delay={80}>
+              <div
+                ref={scrollerRef}
+                onScroll={handleHorizontalScroll}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerEnd}
+                onPointerCancel={handlePointerEnd}
+                onTouchStart={() => {
+                  userInteractingRef.current = true;
+                }}
+                onTouchEnd={() => {
+                  setTimeout(() => {
+                    userInteractingRef.current = false;
+                  }, 260);
+                }}
+                className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
+              >
+                {LOOKBOOK_PHOTOS.map((photo) => (
+                  <div
+                    key={photo.id}
+                    className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
+                  >
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-center select-none pointer-events-none"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
+              </div>
+            </Reveal>
 
-          {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
-          <Reveal delay={130} yOffset={24} className="mt-[32px]">
-            <div className="flex items-center justify-center">
-              <img
-                src="/images/logo-stretched.png"
-                alt="Giorno"
-                className="h-[38px] w-auto object-contain select-none"
-                draggable={false}
-              />
-            </div>
-          </Reveal>
-        </section>
+            {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
+            <Reveal delay={130} yOffset={24} className="mt-[32px]">
+              <div className="flex items-center justify-center">
+                <img
+                  src="/images/logo-stretched.png"
+                  alt="Giorno"
+                  className="h-[38px] w-auto object-contain select-none"
+                  draggable={false}
+                />
+              </div>
+            </Reveal>
+          </section>
+
+          <AboutSection />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
