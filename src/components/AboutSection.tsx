@@ -42,24 +42,17 @@ export function AboutSection() {
 
   return (
     <section
-      id="about"
-      aria-labelledby="about-heading"
-      className="w-full bg-white px-[22px] pt-[76px] pb-[76px] scroll-mt-[68px]"
+      aria-label="About Giorno"
+      className="w-full bg-white px-[22px] pt-[52px] pb-[76px]"
     >
-      {/* Centered Brand Lockup */}
-      <div className="mb-[28px] flex items-center justify-center gap-[10px]">
+      {/* Static Pink Stretched Giorno Logo (GIORNO.CLO text removed) */}
+      <div className="mb-[28px] flex items-center justify-center">
         <img
-          src="/images/logo-star-g.png"
-          alt="Giorno emblem"
-          className="h-[22px] w-auto object-contain select-none"
+          src="/images/logo-stretched.png"
+          alt="Giorno"
+          className="h-[38px] w-auto object-contain select-none"
           draggable={false}
         />
-        <h2
-          id="about-heading"
-          className="font-sf text-[16px] font-bold tracking-[0.06em] text-black"
-        >
-          GIORNO.CLO
-        </h2>
       </div>
 
       {/* First Editorial Paragraph */}
@@ -85,7 +78,7 @@ export function AboutSection() {
             aria-label={`Giorno Joker card deck (${cardCount} of 3)`}
             className="relative w-full max-w-[156px] cursor-pointer focus:outline-none"
           >
-            {/* Card 3 (backmost, -20deg, pure 2D transform + tight 3px contact shadow) */}
+            {/* Card 3 (backmost, -20deg, pure 2D transform + tight contact shadow) */}
             <div
               style={{
                 transformOrigin: '38% 92%',

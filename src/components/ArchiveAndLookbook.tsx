@@ -193,16 +193,17 @@ export function ArchiveAndLookbook() {
       >
         <ArchiveSection />
 
-        {/* Large Mobile-Width Lookbook Slide Gallery */}
+        {/* Top of ABOUT Section: Large Mobile-Width Slide Gallery */}
         <section
-          aria-labelledby="lookbook-heading"
-          className="mt-[96px] w-full bg-white pb-[16px]"
+          id="about"
+          aria-labelledby="about-heading"
+          className="mt-[96px] w-full bg-white pb-[16px] scroll-mt-[68px]"
         >
           <h2
-            id="lookbook-heading"
+            id="about-heading"
             className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
           >
-            LOOKBOOK
+            ABOUT
           </h2>
 
           <div

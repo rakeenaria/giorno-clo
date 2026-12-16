@@ -1,3 +1,5 @@
+const DEPTH_LAYERS = [-1.6, -1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.6];
+
 export function Navbar() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -16,19 +18,32 @@ export function Navbar() {
           ARCHIVE
         </a>
 
+        {/* Solid 3D Extruded White Star-G Monogram */}
         <button
           type="button"
           onClick={scrollToTop}
           aria-label="Giorno home"
           className="logo-3d-stage cursor-pointer py-1 transition-opacity active:opacity-70"
         >
-          <div className="logo-3d-spinner relative h-[36px] w-[117px]">
-            <img
-              src="/images/logo-stretched.png"
-              alt="Giorno"
-              className="h-full w-full object-contain select-none"
-              draggable={false}
-            />
+          <div className="logo-3d-spinner relative h-[32px] w-[40px]">
+            {DEPTH_LAYERS.map((z, idx) => {
+              const isFace = idx === 0 || idx === DEPTH_LAYERS.length - 1;
+              return (
+                <img
+                  key={z}
+                  src={
+                    isFace
+                      ? '/images/logo-star-g-white.png'
+                      : '/images/logo-star-g-edge.png'
+                  }
+                  alt={idx === DEPTH_LAYERS.length - 1 ? 'Giorno' : ''}
+                  aria-hidden={idx === DEPTH_LAYERS.length - 1 ? undefined : true}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain select-none"
+                  style={{ transform: `translateZ(${z}px)` }}
+                  draggable={false}
+                />
+              );
+            })}
           </div>
         </button>
 
