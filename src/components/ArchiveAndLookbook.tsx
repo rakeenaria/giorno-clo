@@ -195,9 +195,16 @@ export function ArchiveAndLookbook() {
 
         {/* Large Mobile-Width Lookbook Slide Gallery */}
         <section
-          aria-label="Lookbook gallery"
+          aria-labelledby="lookbook-heading"
           className="mt-[96px] w-full bg-white pb-[16px]"
         >
+          <h2
+            id="lookbook-heading"
+            className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
+          >
+            LOOKBOOK
+          </h2>
+
           <div
             ref={scrollerRef}
             onScroll={handleHorizontalScroll}
