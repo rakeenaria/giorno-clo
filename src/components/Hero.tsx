@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 
-const HERO_TITLE = "Welcome to Giorno's Archived Vault";
+const HERO_TITLE = "Welcome to Giorno's Archive Vault";
 const START_DELAY_MS = 220;
 const CHAR_INTERVAL_MS = 52;
 const CARET_LINGER_MS = 1050;

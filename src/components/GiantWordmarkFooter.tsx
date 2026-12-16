@@ -61,14 +61,6 @@ export function GiantWordmarkFooter() {
           <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
             © 2026 giorno.clo
           </span>
-          <a
-            href="https://www.instagram.com/giorno.clo/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95 transition-opacity hover:opacity-70"
-          >
-            @giorno.clo
-          </a>
         </div>
       </Reveal>
     </footer>
