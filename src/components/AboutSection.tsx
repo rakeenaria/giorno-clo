@@ -48,7 +48,7 @@ export function AboutSection() {
     >
       {/* First Editorial Paragraph */}
       <Reveal delay={0}>
-        <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
+        <p className="font-sf text-justify text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
           Giorno is an independent local clothing label shaped by retro nostalgia,
           bold graphic storytelling, and deliberate scarcity. From pixelated
           handheld screens to vintage playing cards, every piece begins as
@@ -59,7 +59,7 @@ export function AboutSection() {
       {/* Split Row: Original Text & Card Proportions (fanned cards cleanly overlay text) */}
       <div className="mt-[28px] grid grid-cols-[1.12fr_0.88fr] items-start gap-[18px]">
         <Reveal delay={90} className="relative z-0">
-          <p className="font-sf text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
+          <p className="font-sf text-justify text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
             Every Giorno graphic release is produced in a single limited run. No
             reprints, no second waves, ensuring each archived piece holds lasting
             cultural value for everyone who owns it.
