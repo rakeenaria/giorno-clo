@@ -16,6 +16,7 @@ export function ArchiveAndLookbook() {
     blockHeight: 980,
     maxScrollLeft: 2600,
   });
+  const [slideFinished, setSlideFinished] = useState(false);
 
   const isProgrammaticScrollRef = useRef(false);
   const lastProgrammaticLeftRef = useRef(0);
@@ -88,6 +89,17 @@ export function ArchiveAndLookbook() {
           });
         }
       }
+
+      const effectiveProgress =
+        userInteractingRef.current && metrics.maxScrollLeft > 0
+          ? Math.min(1, Math.max(0, scroller.scrollLeft / metrics.maxScrollLeft))
+          : progress;
+
+      setSlideFinished((prev) => {
+        if (!prev && effectiveProgress >= 0.99) return true;
+        if (prev && effectiveProgress <= 0.9) return false;
+        return prev;
+      });
     };
 
     const onScroll = () => {
@@ -135,6 +147,11 @@ export function ArchiveAndLookbook() {
         1,
         Math.max(0, scroller.scrollLeft / metrics.maxScrollLeft)
       );
+      setSlideFinished((prev) => {
+        if (!prev && hProgress >= 0.99) return true;
+        if (prev && hProgress <= 0.9) return false;
+        return prev;
+      });
       const runwayDocTop = rect.top + window.scrollY;
       const targetScrollY =
         runwayDocTop - NAVBAR_HEIGHT + hProgress * travel;
@@ -217,41 +234,39 @@ export function ArchiveAndLookbook() {
               </h2>
             </Reveal>
 
-            <Reveal delay={80}>
-              <div
-                ref={scrollerRef}
-                onScroll={handleHorizontalScroll}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerEnd}
-                onPointerCancel={handlePointerEnd}
-                onTouchStart={() => {
-                  userInteractingRef.current = true;
-                }}
-                onTouchEnd={() => {
-                  setTimeout(() => {
-                    userInteractingRef.current = false;
-                  }, 260);
-                }}
-                className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
-              >
-                {LOOKBOOK_PHOTOS.map((photo) => (
-                  <div
-                    key={photo.id}
-                    className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
-                  >
-                    <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-center select-none pointer-events-none"
-                      draggable={false}
-                    />
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+            <div
+              ref={scrollerRef}
+              onScroll={handleHorizontalScroll}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+              onTouchStart={() => {
+                userInteractingRef.current = true;
+              }}
+              onTouchEnd={() => {
+                setTimeout(() => {
+                  userInteractingRef.current = false;
+                }, 260);
+              }}
+              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
+            >
+              {LOOKBOOK_PHOTOS.map((photo) => (
+                <div
+                  key={photo.id}
+                  className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center select-none pointer-events-none"
+                    draggable={false}
+                  />
+                </div>
+              ))}
+            </div>
 
             {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
             <Reveal delay={130} yOffset={24} className="mt-[32px]">
@@ -266,7 +281,7 @@ export function ArchiveAndLookbook() {
             </Reveal>
           </section>
 
-          <AboutSection />
+          <AboutSection slideFinished={slideFinished} />
         </div>
       </div>
     </>

@@ -1,8 +1,30 @@
-import type { MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 
 const NAVBAR_HEIGHT = 68;
 
 export function Navbar() {
+  const [isAtTop, setIsAtTop] = useState(true);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const checkTop = () => {
+      setIsAtTop(window.scrollY <= 16);
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkTop);
+    };
+
+    checkTop();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -47,27 +69,48 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-black">
+    <header className="sticky top-0 z-40 w-full">
+      {/* Soft top vignette gradient when at top so navbar blends seamlessly into Hero */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[112px] bg-gradient-to-b from-black/75 via-black/30 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isAtTop ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* Solid black navbar background fades in smoothly once scrolled down */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isAtTop ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
+
       <nav
         aria-label="Primary navigation"
-        className="flex h-[68px] items-center justify-between px-[20px]"
+        className="relative z-10 flex h-[68px] items-center justify-between px-[20px]"
       >
         <a
           href="#archive"
           onClick={(e) => handleNavClick(e, 'archive')}
-          className="font-sf text-[10.5px] font-medium tracking-[-0.05em] text-white transition-opacity active:opacity-60"
+          className="font-sf text-[10.5px] font-regular tracking-[-0.05em] text-white transition-opacity active:opacity-60"
         >
           ARCHIVE
         </a>
 
-        {/* Single-layer crisp white Star-G spinning in 3D */}
+        {/* Single-layer crisp white Star-G spinning in 3D (larger & slightly lowered near Welcome at top) */}
         <button
           type="button"
           onClick={scrollToTop}
           aria-label="Giorno home"
-          className="logo-3d-stage cursor-pointer py-1 transition-opacity active:opacity-70"
+          style={{
+            transform: isAtTop
+              ? 'translateY(32px) scale(1)'
+              : 'translateY(0px) scale(0.615)',
+          }}
+          className="logo-3d-stage cursor-pointer py-1 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:opacity-70"
         >
-          <div className="logo-3d-spinner relative h-[32px] w-[40px]">
+          <div className="logo-3d-spinner relative h-[52px] w-[66px]">
             <img
               src="/images/logo-star-g-white.png"
               alt="Giorno"
@@ -80,7 +123,7 @@ export function Navbar() {
         <a
           href="#about"
           onClick={(e) => handleNavClick(e, 'about')}
-          className="font-sf text-[10.5px] font-medium tracking-[-0.05em] text-white transition-opacity active:opacity-60"
+          className="font-sf text-[10.5px] font-regular tracking-[-0.05em] text-white transition-opacity active:opacity-60"
         >
           ABOUT
         </a>

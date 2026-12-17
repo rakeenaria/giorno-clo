@@ -1,45 +1,63 @@
 import { useEffect, useRef, useState } from 'react';
 import { Reveal } from './Reveal';
 
-export function AboutSection() {
-  const [cardCount, setCardCount] = useState<1 | 2 | 3>(1);
-  const timerRef = useRef<number | null>(null);
+const TOTAL_CARDS = 5;
+const STEP_DEG = 10;
+const SPREAD_STEP_MS = 20;
+const CARD_INDICES_BACK_TO_FRONT = [4, 3, 2, 1, 0] as const;
+
+interface AboutSectionProps {
+  slideFinished?: boolean;
+}
+
+export function AboutSection({ slideFinished = false }: AboutSectionProps) {
+  const [cardCount, setCardCount] = useState<number>(TOTAL_CARDS);
+  const timersRef = useRef<number[]>([]);
+  const prevSlideFinishedRef = useRef(slideFinished);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    if (prevSlideFinishedRef.current !== slideFinished) {
+      prevSlideFinishedRef.current = slideFinished;
+      clearTimers();
+      setCardCount(slideFinished ? 1 : TOTAL_CARDS);
+    }
+  }, [slideFinished]);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
+      clearTimers();
     };
   }, []);
 
   const handleCardClick = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    clearTimers();
 
     if (cardCount === 1) {
-      // Single click: fan out to 2 cards immediately, pause briefly, then fan to 3
+      // Deal out 1 by 1 (1 -> 2 -> 3 -> 4 -> 5), tilting right as each card opens to stay balanced
       setCardCount(2);
-      timerRef.current = window.setTimeout(() => {
-        setCardCount(3);
-        timerRef.current = null;
-      }, 260);
+      for (let step = 3; step <= TOTAL_CARDS; step++) {
+        const id = window.setTimeout(() => {
+          setCardCount(step);
+        }, (step - 2) * SPREAD_STEP_MS);
+        timersRef.current.push(id);
+      }
     } else {
       setCardCount(1);
     }
   };
 
-  // Pure 2D CSS transforms (no translateZ/backface-visibility GPU layer lock) keep rotated cards razor-sharp
-  const card2Transform =
-    cardCount >= 2 ? 'translate(-6px, 8px) rotate(-10deg)' : 'translate(0px, 0px) rotate(0deg)';
-  const card3Transform =
-    cardCount === 3
-      ? 'translate(-12px, 16px) rotate(-20deg)'
-      : cardCount === 2
-        ? 'translate(-6px, 8px) rotate(-10deg)'
-        : 'translate(0px, 0px) rotate(0deg)';
+  // Symmetrical 10deg-per-card fan centered around 0deg:
+  // 1: [0] | 2: [-5, +5] | 3: [-10, 0, +10] | 4: [-15, -5, +5, +15] | 5: [-20, -10, 0, +10, +20]
+  const getCardAngle = (cardIdx: number) => {
+    if (cardCount <= 1) return 0;
+    const effectiveIdx = Math.min(cardIdx, cardCount - 1);
+    return ((cardCount - 1) / 2 - effectiveIdx) * STEP_DEG;
+  };
 
   return (
     <section
@@ -56,75 +74,72 @@ export function AboutSection() {
         </p>
       </Reveal>
 
-      {/* Split Row: Original Text & Card Proportions (fanned cards cleanly overlay text) */}
-      <div className="mt-[28px] grid grid-cols-[1.12fr_0.88fr] items-start gap-[18px]">
-        <Reveal delay={90} className="relative z-0">
-          <p className="font-sf text-justify text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
-            Every Giorno graphic release is produced in a single limited run. No
-            reprints, no second waves, ensuring each archived piece holds lasting
-            cultural value for everyone who owns it.
-          </p>
-        </Reveal>
+      {/* Centered 5-Card Interactive Joker Fan */}
+      <Reveal delay={90} className="relative z-10 mt-[38px]">
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={handleCardClick}
+            aria-label={`Giorno Joker card deck (${cardCount} of ${TOTAL_CARDS})`}
+            className="relative w-full max-w-[174px] cursor-pointer focus:outline-none"
+          >
+            {/* Invisible sizing placeholder keeps button layout steady while top card rotates */}
+            <img
+              src="/images/joker-card.webp"
+              alt=""
+              aria-hidden="true"
+              className="invisible block h-auto w-full select-none"
+              draggable={false}
+            />
 
-        <Reveal delay={160} className="relative z-10">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleCardClick}
-              aria-label={`Giorno Joker card deck (${cardCount} of 3)`}
-              className="relative w-full max-w-[156px] cursor-pointer focus:outline-none"
-            >
-              {/* Card 3 (backmost, -20deg, pure 2D transform + tight contact shadow) */}
-              <div
-                style={{
-                  transformOrigin: '38% 92%',
-                  transform: card3Transform,
-                  opacity: cardCount === 3 ? 1 : 0,
-                }}
-                className="pointer-events-none absolute inset-0 z-10 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              >
-                <img
-                  src="/images/joker-card.webp"
-                  alt=""
-                  aria-hidden="true"
-                  className="block h-auto w-full rounded-[6px] object-cover select-none"
-                  draggable={false}
-                />
-              </div>
+            {CARD_INDICES_BACK_TO_FRONT.map((cardIdx) => {
+              const isFront = cardIdx === 0;
+              const isVisible = cardIdx < cardCount;
+              const angle = getCardAngle(cardIdx);
+              const transform =
+                cardCount === 1 && isFront ? 'none' : `rotate(${angle}deg)`;
 
-              {/* Card 2 (middle, -10deg) */}
-              <div
-                style={{
-                  transformOrigin: '38% 92%',
-                  transform: card2Transform,
-                  opacity: cardCount >= 2 ? 1 : 0,
-                }}
-                className="pointer-events-none absolute inset-0 z-20 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              >
-                <img
-                  src="/images/joker-card.webp"
-                  alt=""
-                  aria-hidden="true"
-                  className="block h-auto w-full rounded-[6px] object-cover select-none"
-                  draggable={false}
-                />
-              </div>
+              return (
+                <div
+                  key={cardIdx}
+                  style={{
+                    transformOrigin: '50% 95%',
+                    transform,
+                    opacity: isVisible ? 1 : 0,
+                    zIndex: (TOTAL_CARDS - cardIdx) * 10,
+                  }}
+                  className={`pointer-events-none absolute inset-0 rounded-[6px] bg-white ring-1 ring-black/[0.06] transition-[transform,opacity] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    cardCount > 1 ? 'duration-200' : 'duration-300'
+                  } ${
+                    isFront
+                      ? 'shadow-[0_2px_4px_rgba(0,0,0,0.18)]'
+                      : 'shadow-[0_1px_3px_rgba(0,0,0,0.16)]'
+                  }`}
+                >
+                  <img
+                    src="/images/joker-card.webp"
+                    alt={isFront ? 'Giorno Joker card' : ''}
+                    aria-hidden={isFront ? undefined : true}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full rounded-[6px] object-cover select-none"
+                    draggable={false}
+                  />
+                </div>
+              );
+            })}
+          </button>
+        </div>
+      </Reveal>
 
-              {/* Card 1 (top upright card — zero transform, crisp tight shadow) */}
-              <div className="relative z-30 rounded-[6px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_4px_rgba(0,0,0,0.18)]">
-                <img
-                  src="/images/joker-card.webp"
-                  alt="Giorno Joker card"
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-full rounded-[6px] object-cover select-none"
-                  draggable={false}
-                />
-              </div>
-            </button>
-          </div>
-        </Reveal>
-      </div>
+      {/* Second Editorial Paragraph (below the centered card) */}
+      <Reveal delay={140} className="relative z-0 mt-[46px]">
+        <p className="font-sf text-justify text-[13.5px] leading-[1.55] font-normal tracking-[-0.005em] text-[#111111]">
+          Every Giorno graphic release is produced in a single limited run. No
+          reprints, no second waves, ensuring each archived piece holds lasting
+          value and stay special for everyone who owns it.
+        </p>
+      </Reveal>
     </section>
   );
 }

@@ -65,6 +65,11 @@
   will-change: transform;
 }
 
+.animate-hero-marquee {
+  animation: giorno-marquee-left 16s linear infinite;
+  will-change: transform;
+}
+
 @keyframes logo-3d-spin {
   0% {
     transform: rotateY(0deg);

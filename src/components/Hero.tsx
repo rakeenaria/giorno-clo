@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
-const HERO_TITLE = "Welcome to Giorno's Archive Vault";
+const HERO_TITLE = "WELCOME TO GIORNO'S ARCHIVE VAULT";
+const NAVBAR_HEIGHT = 68;
 const START_DELAY_MS = 220;
 const CHAR_INTERVAL_MS = 52;
 const CARET_LINGER_MS = 1050;
@@ -45,9 +46,26 @@ function TypingCaret({ fading }: { fading: boolean }) {
   );
 }
 
+function HeroMarqueeTrack() {
+  return (
+    <div className="flex shrink-0 items-center whitespace-nowrap">
+      {[0, 1].map((idx) => (
+        <span
+          key={idx}
+          className="font-sf pr-[36px] text-[18px] leading-none font-regular tracking-[-0.02em] text-white"
+        >
+          {HERO_TITLE}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function Hero() {
   const [typedCount, setTypedCount] = useState(0);
   const [caretFading, setCaretFading] = useState(false);
+  const [welcomePassed, setWelcomePassed] = useState(false);
+  const welcomeRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -85,9 +103,35 @@ export function Hero() {
     };
   }, []);
 
+  useEffect(() => {
+    let rafId = 0;
+
+    const checkWelcomePassed = () => {
+      const el = welcomeRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setWelcomePassed(rect.bottom <= NAVBAR_HEIGHT);
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkWelcomePassed);
+    };
+
+    checkWelcomePassed();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   return (
-    <section aria-label="Hero" className="w-full bg-black">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0a0a0a]">
+    <section aria-label="Hero" className="relative z-10 -mt-[68px] w-full bg-black">
+      <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0a0a0a]">
         <img
           src="/images/hero.webp"
           alt="Giorno editorial campaign"
@@ -96,10 +140,11 @@ export function Hero() {
           draggable={false}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-[56px] flex justify-center px-[28px]">
+        <div className="pointer-events-none absolute inset-x-0 top-[124px] flex justify-center px-[28px]">
           <h1
+            ref={welcomeRef}
             aria-label={HERO_TITLE}
-            className="font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-bold tracking-[-0.03em] text-white text-balance"
+            className="font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-regular tracking-[-0.03em] text-white text-balance"
           >
             {WORD_GROUPS.map((group, groupIdx) => {
               const lastCharIndex = group.chars[group.chars.length - 1].index;
@@ -130,6 +175,21 @@ export function Hero() {
               );
             })}
           </h1>
+        </div>
+      </div>
+
+      {/* Bottom Hero Looping Marquee (appears once Welcome headline scrolls past navbar) */}
+      <div
+        aria-hidden={!welcomePassed}
+        className={`pointer-events-none absolute inset-x-0 top-full z-10 w-full overflow-hidden bg-black py-[14px] select-none transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          welcomePassed
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-[6px] opacity-0'
+        }`}
+      >
+        <div className="animate-hero-marquee flex w-max">
+          <HeroMarqueeTrack />
+          <HeroMarqueeTrack />
         </div>
       </div>
     </section>

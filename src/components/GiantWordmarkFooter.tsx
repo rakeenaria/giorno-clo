@@ -29,17 +29,15 @@ export function GiantWordmarkFooter() {
           </p>
         </Reveal>
 
-        <Reveal delay={90} yOffset={24}>
-          <a
-            href="https://www.instagram.com/giorno.clo/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-jetbrains mt-[18px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
-          >
-            <span>FOLLOW @GIORNO.CLO</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </Reveal>
+        <a
+          href="https://www.instagram.com/giorno.clo/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-jetbrains mt-[18px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
+        >
+          <span>FOLLOW @GIORNO.CLO</span>
+          <span aria-hidden="true">↗</span>
+        </a>
       </div>
 
       {/* Infinite Auto-Looping Leftward GIORNO™ Marquee */}
@@ -55,11 +53,22 @@ export function GiantWordmarkFooter() {
         </div>
       </Reveal>
 
-      {/* Bottom Copyright & Instagram Row (JetBrains Mono) */}
+      {/* Bottom Copyright & Credit Row (JetBrains Mono) */}
       <Reveal delay={180} yOffset={16}>
         <div className="flex h-[42px] w-full items-center justify-between px-[14px]">
           <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
             © 2026 giorno.clo
+          </span>
+          <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
+            Website Made by{' '}
+            <a
+              href="https://www.instagram.com/rakeenarya/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 transition-opacity hover:underline hover:opacity-75 active:opacity-60"
+            >
+              @rakeenarya
+            </a>
           </span>
         </div>
       </Reveal>

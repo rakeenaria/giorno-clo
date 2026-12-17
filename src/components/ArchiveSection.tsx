@@ -272,7 +272,7 @@ export function ArchiveSection() {
       </Reveal>
 
       {/* Bottom: Large 2D Garment Preview Stage (also tap-to-flip front/back) */}
-      <Reveal delay={140} className="mt-[28px]">
+      <div className="mt-[28px]">
         <button
           type="button"
           onClick={() =>
@@ -298,10 +298,10 @@ export function ArchiveSection() {
             />
           </AnimatePresence>
         </button>
-      </Reveal>
+      </div>
 
       {/* Collapsible Size Chart (hidden by default, click to expand) */}
-      <Reveal delay={180} className="mt-[20px] px-[22px]">
+      <div className="mt-[20px] px-[22px]">
         <div className="w-full border-y border-black/15">
           <button
             type="button"
@@ -318,11 +318,9 @@ export function ArchiveSection() {
               className="relative flex h-[12px] w-[12px] items-center justify-center"
             >
               <span className="block h-[1.25px] w-full bg-black" />
-              <span
-                className={`absolute block h-full w-[1.25px] bg-black transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  sizeChartOpen ? 'rotate-90 scale-y-0' : 'rotate-0 scale-y-100'
-                }`}
-              />
+              {!sizeChartOpen && (
+                <span className="absolute block h-full w-[1.25px] bg-black" />
+              )}
             </span>
           </button>
 
@@ -379,7 +377,7 @@ export function ArchiveSection() {
             )}
           </AnimatePresence>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
