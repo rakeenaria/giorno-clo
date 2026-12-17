@@ -23,6 +23,7 @@ export function Archive() {
   const [selectedId, setSelectedId] = useState<string>(ARCHIVE_ITEMS[1].id);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [isAtTop, setIsAtTop] = useState(true);
   const selectedItem =
     ARCHIVE_ITEMS.find((item) => item.id === selectedId) ?? ARCHIVE_ITEMS[1];
   const isSelectedFlipped = Boolean(flippedMap[selectedItem.id]);
@@ -155,6 +156,27 @@ export function Archive() {
     }
     return bestIdx;
   };
+
+  // Lift Archive slightly on initial load at top of page, then settle back to natural position on scroll
+  useEffect(() => {
+    let rafId = 0;
+
+    const checkTop = () => {
+      setIsAtTop(window.scrollY <= 16);
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkTop);
+    };
+
+    checkTop();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   // Preload alternate (front/back) garment views so tap-to-flip swaps instantaneously
   useEffect(() => {
@@ -438,6 +460,11 @@ export function Archive() {
       aria-labelledby="archive-heading"
       className="w-full bg-white pt-[61px] pb-[8px] scroll-mt-[114px]"
     >
+      <div
+        className={`transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isAtTop ? '-translate-y-[48px]' : 'translate-y-0'
+        }`}
+      >
       <Reveal delay={0}>
         <h2
           id="archive-heading"
@@ -614,6 +641,7 @@ export function Archive() {
             )}
           </AnimatePresence>
         </div>
+      </div>
       </div>
     </section>
   );
