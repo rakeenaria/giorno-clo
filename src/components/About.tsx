@@ -6,7 +6,7 @@ const TOTAL_CARDS = 5;
 const STEP_DEG = 10;
 const SPREAD_STEP_MS = 20;
 const NAVBAR_HEIGHT = 68;
-const CARD_COLLAPSE_DELAY_MS = 220;
+const CARD_OPEN_DELAY_MS = 220;
 const INITIAL_RUNWAY_HEIGHT = 980 + Math.round(2200 * 0.72);
 const CARD_INDICES_BACK_TO_FRONT = [4, 3, 2, 1, 0] as const;
 
@@ -19,13 +19,25 @@ export function About() {
   const [runwayCollapsed, setRunwayCollapsed] = useState(false);
   const pendingTargetScrollYRef = useRef<number | null>(null);
 
-  const [cardCount, setCardCount] = useState<number>(TOTAL_CARDS);
+  const [cardCount, setCardCount] = useState<number>(1);
   const timersRef = useRef<number[]>([]);
-  const hasAutoCollapsedRef = useRef(false);
+  const hasAutoOpenedRef = useRef(false);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
+  };
+
+  const fanOpenCards = () => {
+    clearTimers();
+    // Deal out 1 by 1 (1 -> 2 -> 3 -> 4 -> 5), tilting right as each card opens to stay balanced
+    setCardCount(2);
+    for (let step = 3; step <= TOTAL_CARDS; step++) {
+      const id = window.setTimeout(() => {
+        setCardCount(step);
+      }, (step - 2) * SPREAD_STEP_MS);
+      timersRef.current.push(id);
+    }
   };
 
   const handleRunwayHeightChange = useCallback((nextHeight: number) => {
@@ -47,7 +59,7 @@ export function About() {
 
   useEffect(() => {
     const el = cardDeckRef.current;
-    if (!el || hasAutoCollapsedRef.current) return;
+    if (!el || hasAutoOpenedRef.current) return;
 
     const availableHeight = Math.max(120, window.innerHeight - NAVBAR_HEIGHT - 32);
     const elHeight = el.offsetHeight || 251;
@@ -60,15 +72,15 @@ export function About() {
       (entries) => {
         for (const entry of entries) {
           if (
-            !hasAutoCollapsedRef.current &&
+            !hasAutoOpenedRef.current &&
             entry.isIntersecting &&
             entry.intersectionRatio >= requiredRatio
           ) {
-            hasAutoCollapsedRef.current = true;
+            hasAutoOpenedRef.current = true;
             observer.disconnect();
             const id = window.setTimeout(() => {
-              setCardCount(1);
-            }, CARD_COLLAPSE_DELAY_MS);
+              fanOpenCards();
+            }, CARD_OPEN_DELAY_MS);
             timersRef.current.push(id);
             break;
           }
@@ -89,18 +101,11 @@ export function About() {
   }, []);
 
   const handleCardClick = () => {
-    hasAutoCollapsedRef.current = true;
+    hasAutoOpenedRef.current = true;
     clearTimers();
 
     if (cardCount === 1) {
-      // Deal out 1 by 1 (1 -> 2 -> 3 -> 4 -> 5), tilting right as each card opens to stay balanced
-      setCardCount(2);
-      for (let step = 3; step <= TOTAL_CARDS; step++) {
-        const id = window.setTimeout(() => {
-          setCardCount(step);
-        }, (step - 2) * SPREAD_STEP_MS);
-        timersRef.current.push(id);
-      }
+      fanOpenCards();
     } else {
       setCardCount(1);
     }

@@ -15,11 +15,13 @@ export function App() {
         <Navbar />
         <main>
           <Hero onWelcomePassedChange={setWelcomePassed} />
-          <div className="relative w-full bg-white pb-[68px]">
-            <HeroWelcomeMarquee visible={welcomePassed} />
-            <Archive />
+          <div className="w-full bg-white">
+            <div className="relative w-full bg-white pb-[68px]">
+              <HeroWelcomeMarquee visible={welcomePassed} />
+              <Archive />
+            </div>
+            <About />
           </div>
-          <About />
         </main>
         <Footer />
       </div>
