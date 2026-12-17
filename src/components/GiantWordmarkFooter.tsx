@@ -21,7 +21,7 @@ export function GiantWordmarkFooter() {
   return (
     <footer className="w-full overflow-hidden bg-black text-white">
       {/* Next Drop Notice & Instagram CTA above GIORNO™ */}
-      <div className="px-[22px] pt-[40px] pb-[14px]">
+      <div className="px-[24px] pt-[40px] pb-[14px]">
         <Reveal delay={0} yOffset={24}>
           <p className="font-jetbrains text-justify text-[11px] leading-[1.7] font-normal text-white/80">
             Missed an archived piece? Follow our
@@ -33,7 +33,7 @@ export function GiantWordmarkFooter() {
           href="https://www.instagram.com/giorno.clo/"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-jetbrains mt-[18px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
+          className="font-jetbrains mt-[12px] inline-flex w-full items-center justify-between bg-white px-[16px] py-[12px] text-[11px] font-medium tracking-[0.04em] text-black transition-opacity active:opacity-80"
         >
           <span>FOLLOW @GIORNO.CLO</span>
           <span aria-hidden="true">↗</span>
@@ -44,7 +44,7 @@ export function GiantWordmarkFooter() {
       <Reveal delay={140} yOffset={24}>
         <div
           aria-label="GIORNO"
-          className="w-full overflow-hidden pt-[22px] pb-[20px] select-none"
+          className="w-full overflow-hidden pt-[40px] pb-[8px] select-none"
         >
           <div className="animate-giorno-marquee flex w-max">
             <WordmarkTrack />
@@ -55,7 +55,7 @@ export function GiantWordmarkFooter() {
 
       {/* Bottom Copyright & Credit Row (JetBrains Mono) */}
       <Reveal delay={180} yOffset={16}>
-        <div className="flex h-[42px] w-full items-center justify-between px-[14px]">
+        <div className="flex h-[42px] w-full items-center justify-between px-[16px]">
           <span className="font-jetbrains text-[9.5px] font-normal tracking-[0.01em] text-white/95">
             © 2026 giorno.clo
           </span>

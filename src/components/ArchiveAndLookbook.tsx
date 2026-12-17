@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOOKBOOK_PHOTOS } from '../data/catalog';
+import { HeroWelcomeMarquee } from './Hero';
 import { ArchiveSection } from './ArchiveSection';
 import { AboutSection } from './AboutSection';
 import { Reveal } from './Reveal';
@@ -7,7 +8,13 @@ import { Reveal } from './Reveal';
 const NAVBAR_HEIGHT = 68;
 const SCROLL_RATIO = 0.72;
 
-export function ArchiveAndLookbook() {
+interface ArchiveAndLookbookProps {
+  welcomePassed?: boolean;
+}
+
+export function ArchiveAndLookbook({
+  welcomePassed = false,
+}: ArchiveAndLookbookProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -21,6 +28,7 @@ export function ArchiveAndLookbook() {
   const isProgrammaticScrollRef = useRef(false);
   const lastProgrammaticLeftRef = useRef(0);
   const userInteractingRef = useRef(false);
+  const interactTimerRef = useRef<number | null>(null);
   const dragStateRef = useRef<{
     active: boolean;
     pointerId: number;
@@ -32,6 +40,14 @@ export function ArchiveAndLookbook() {
     startX: 0,
     startScrollLeft: 0,
   });
+
+  useEffect(() => {
+    return () => {
+      if (interactTimerRef.current !== null) {
+        window.clearTimeout(interactTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const measure = () => {
@@ -165,11 +181,26 @@ export function ArchiveAndLookbook() {
     }
   };
 
+  const scheduleInteractionEnd = (delayMs: number) => {
+    if (interactTimerRef.current !== null) {
+      window.clearTimeout(interactTimerRef.current);
+    }
+    interactTimerRef.current = window.setTimeout(() => {
+      userInteractingRef.current = false;
+      interactTimerRef.current = null;
+    }, delayMs);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (interactTimerRef.current !== null) {
+      window.clearTimeout(interactTimerRef.current);
+      interactTimerRef.current = null;
+    }
     if (e.pointerType === 'touch') {
       userInteractingRef.current = true;
       return;
     }
+    if (e.button !== 0) return;
     const scroller = scrollerRef.current;
     if (!scroller) return;
     userInteractingRef.current = true;
@@ -199,19 +230,20 @@ export function ArchiveAndLookbook() {
       }
       dragStateRef.current.active = false;
     }
-    setTimeout(() => {
-      userInteractingRef.current = false;
-    }, 180);
+    scheduleInteractionEnd(180);
   };
 
   return (
     <>
-      <ArchiveSection />
+      <div className="relative w-full bg-white pb-[68px]">
+        <HeroWelcomeMarquee visible={welcomePassed} />
+        <ArchiveSection />
+      </div>
 
       <div
         ref={runwayRef}
         data-sticky-runway
-        className="relative mt-[68px] w-full bg-white"
+        className="relative w-full bg-white"
         style={{ height: `${runwayHeight}px` }}
       >
         <div
@@ -241,15 +273,19 @@ export function ArchiveAndLookbook() {
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerEnd}
               onPointerCancel={handlePointerEnd}
+              onLostPointerCapture={handlePointerEnd}
+              onDragStart={(e) => e.preventDefault()}
               onTouchStart={() => {
+                if (interactTimerRef.current !== null) {
+                  window.clearTimeout(interactTimerRef.current);
+                  interactTimerRef.current = null;
+                }
                 userInteractingRef.current = true;
               }}
               onTouchEnd={() => {
-                setTimeout(() => {
-                  userInteractingRef.current = false;
-                }, 260);
+                scheduleInteractionEnd(260);
               }}
-              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] active:cursor-grabbing touch-pan-x"
+              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto px-[12px] select-none active:cursor-grabbing touch-pan-x"
             >
               {LOOKBOOK_PHOTOS.map((photo) => (
                 <div

@@ -62,7 +62,7 @@ export function AboutSection({ slideFinished = false }: AboutSectionProps) {
   return (
     <section
       aria-label="About Giorno"
-      className="w-full bg-white px-[22px] pt-[6px] pb-[76px]"
+      className="w-full bg-white px-[24px] pt-[6px] pb-[76px]"
     >
       {/* First Editorial Paragraph */}
       <Reveal delay={0}>

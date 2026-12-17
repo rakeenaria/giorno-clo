@@ -61,10 +61,33 @@ function HeroMarqueeTrack() {
   );
 }
 
-export function Hero() {
+export function HeroWelcomeMarquee({ visible }: { visible: boolean }) {
+  return (
+    <div className="pointer-events-none sticky top-[67px] z-20 w-full select-none">
+      <div
+        aria-hidden={!visible}
+        className={`w-full overflow-hidden bg-black pt-[15px] pb-[14px] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          visible
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-[6px] opacity-0'
+        }`}
+      >
+        <div className="animate-hero-marquee flex w-max">
+          <HeroMarqueeTrack />
+          <HeroMarqueeTrack />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface HeroProps {
+  onWelcomePassedChange?: (passed: boolean) => void;
+}
+
+export function Hero({ onWelcomePassedChange }: HeroProps) {
   const [typedCount, setTypedCount] = useState(0);
   const [caretFading, setCaretFading] = useState(false);
-  const [welcomePassed, setWelcomePassed] = useState(false);
   const welcomeRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -110,7 +133,7 @@ export function Hero() {
       const el = welcomeRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      setWelcomePassed(rect.bottom <= NAVBAR_HEIGHT);
+      onWelcomePassedChange?.(rect.bottom <= NAVBAR_HEIGHT);
     };
 
     const onScroll = () => {
@@ -127,10 +150,10 @@ export function Hero() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [onWelcomePassedChange]);
 
   return (
-    <section aria-label="Hero" className="relative z-10 -mt-[68px] w-full bg-black">
+    <section aria-label="Hero" className="relative z-30 -mt-[68px] w-full bg-black">
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0a0a0a]">
         <img
           src="/images/hero.webp"
@@ -175,21 +198,6 @@ export function Hero() {
               );
             })}
           </h1>
-        </div>
-      </div>
-
-      {/* Bottom Hero Looping Marquee (appears once Welcome headline scrolls past navbar) */}
-      <div
-        aria-hidden={!welcomePassed}
-        className={`pointer-events-none absolute inset-x-0 top-full z-10 w-full overflow-hidden bg-black py-[14px] select-none transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          welcomePassed
-            ? 'translate-y-0 opacity-100'
-            : '-translate-y-[6px] opacity-0'
-        }`}
-      >
-        <div className="animate-hero-marquee flex w-max">
-          <HeroMarqueeTrack />
-          <HeroMarqueeTrack />
         </div>
       </div>
     </section>

@@ -58,8 +58,10 @@ export function Navbar() {
         targetY = runwayDocTop + offsetInsideSticky - NAVBAR_HEIGHT;
       }
     } else {
+      const scrollMarginTop =
+        parseFloat(getComputedStyle(target).scrollMarginTop) || NAVBAR_HEIGHT;
       targetY =
-        target.getBoundingClientRect().top + window.scrollY - NAVBAR_HEIGHT;
+        target.getBoundingClientRect().top + window.scrollY - scrollMarginTop;
     }
 
     window.scrollTo({
@@ -88,7 +90,7 @@ export function Navbar() {
 
       <nav
         aria-label="Primary navigation"
-        className="relative z-10 flex h-[68px] items-center justify-between px-[20px]"
+        className="relative z-10 flex h-[68px] items-center justify-between px-[24px]"
       >
         <a
           href="#archive"
