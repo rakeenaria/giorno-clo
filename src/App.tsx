@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { ArchiveAndLookbook } from './components/ArchiveAndLookbook';
-import { GiantWordmarkFooter } from './components/GiantWordmarkFooter';
+import { Hero, HeroWelcomeMarquee } from './components/Hero';
+import { Archive } from './components/Archive';
+import { About } from './components/About';
+import { Footer } from './components/Footer';
 
 export function App() {
   const [welcomePassed, setWelcomePassed] = useState(false);
@@ -14,9 +15,13 @@ export function App() {
         <Navbar />
         <main>
           <Hero onWelcomePassedChange={setWelcomePassed} />
-          <ArchiveAndLookbook welcomePassed={welcomePassed} />
+          <div className="relative w-full bg-white pb-[68px]">
+            <HeroWelcomeMarquee visible={welcomePassed} />
+            <Archive />
+          </div>
+          <About />
         </main>
-        <GiantWordmarkFooter />
+        <Footer />
       </div>
     </div>
   );

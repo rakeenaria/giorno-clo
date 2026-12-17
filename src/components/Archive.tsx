@@ -19,7 +19,7 @@ const SIZE_CHART_ROWS = [
   { size: 'XL', width: 64, height: 70 },
 ] as const;
 
-export function ArchiveSection() {
+export function Archive() {
   const [selectedId, setSelectedId] = useState<string>(ARCHIVE_ITEMS[1].id);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
@@ -441,7 +441,7 @@ export function ArchiveSection() {
       <Reveal delay={0}>
         <h2
           id="archive-heading"
-          className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
+          className="font-sf mb-[22px] text-center text-[20px] font-medium tracking-[0.06em] text-black"
         >
           ARCHIVE
         </h2>
@@ -496,10 +496,10 @@ export function ArchiveSection() {
                   />
                 </div>
 
-                <span className="font-sf mt-[10px] text-[13px] leading-[1.25] font-medium tracking-[-0.01em] text-black">
+                <span className="font-sf mt-[10px] text-[14px] leading-[1.25] font-medium tracking-[-0.01em] text-black">
                   {item.name}
                 </span>
-                <span className="font-sf mt-[3px] text-[10px] leading-[1.2] font-normal tracking-[0.06em] text-[#787878]">
+                <span className="font-sf mt-[3px] text-[12px] leading-[1.2] font-normal tracking-[0.06em] text-[#787878]">
                   {item.status}
                 </span>
               </button>
@@ -547,7 +547,7 @@ export function ArchiveSection() {
             aria-controls="archive-size-chart"
             className="flex w-full cursor-pointer items-center justify-between py-[13px] text-left focus:outline-none"
           >
-            <span className="font-sf text-[11.5px] font-medium tracking-[0.06em] text-black">
+            <span className="font-sf text-[14px] font-medium tracking-[0.06em] text-black">
               SIZE CHART
             </span>
             <span
@@ -575,13 +575,13 @@ export function ArchiveSection() {
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="border-b border-black/10">
-                        <th className="font-sf py-[8px] text-left text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                        <th className="font-sf py-[12px] text-left text-[10px] font-medium tracking-[0.08em] text-[#787878]">
                           SIZE
                         </th>
-                        <th className="font-sf py-[8px] text-center text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                        <th className="font-sf py-[12px] text-center text-[10px] font-medium tracking-[0.08em] text-[#787878]">
                           WIDTH (CM)
                         </th>
-                        <th className="font-sf py-[8px] text-right text-[10px] font-medium tracking-[0.08em] text-[#787878]">
+                        <th className="font-sf py-[12px] text-right text-[10px] font-medium tracking-[0.08em] text-[#787878]">
                           HEIGHT (CM)
                         </th>
                       </tr>
@@ -596,13 +596,13 @@ export function ArchiveSection() {
                               : ''
                           }
                         >
-                          <td className="font-sf py-[9px] text-left text-[12px] font-medium text-black">
+                          <td className="font-sf py-[12px] text-left text-[12px] font-medium text-black">
                             {row.size}
                           </td>
-                          <td className="font-sf py-[9px] text-center text-[12px] font-normal tabular-nums text-[#222222]">
+                          <td className="font-sf py-[12px] text-center text-[12px] font-normal tabular-nums text-[#222222]">
                             {row.width}
                           </td>
-                          <td className="font-sf py-[9px] text-right text-[12px] font-normal tabular-nums text-[#222222]">
+                          <td className="font-sf py-[12px] text-right text-[12px] font-normal tabular-nums text-[#222222]">
                             {row.height}
                           </td>
                         </tr>

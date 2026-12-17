@@ -1,19 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { LOOKBOOK_PHOTOS } from '../data/catalog';
-import { HeroWelcomeMarquee } from './Hero';
-import { ArchiveSection } from './ArchiveSection';
-import { AboutSection } from './AboutSection';
-import { Reveal } from './Reveal';
 
 const NAVBAR_HEIGHT = 68;
 const SCROLL_RATIO = 0.72;
 const COLLAPSE_SETTLE_MS = 140;
 
-interface ArchiveAndLookbookProps {
-  welcomePassed?: boolean;
-}
-
-function scrollWindowInstant(top: number) {
+export function scrollWindowInstant(top: number) {
   const html = document.documentElement;
   const prevBehavior = html.style.scrollBehavior;
   html.style.scrollBehavior = 'auto';
@@ -21,22 +13,30 @@ function scrollWindowInstant(top: number) {
   html.style.scrollBehavior = prevBehavior;
 }
 
-export function ArchiveAndLookbook({
-  welcomePassed = false,
-}: ArchiveAndLookbookProps) {
-  const runwayRef = useRef<HTMLDivElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
+interface LookbookProps {
+  runwayRef: RefObject<HTMLDivElement | null>;
+  stickyRef: RefObject<HTMLDivElement | null>;
+  runwayCollapsed: boolean;
+  onRunwayHeightChange: (height: number) => void;
+  onCollapse: (targetScrollY: number | null) => void;
+}
+
+export function Lookbook({
+  runwayRef,
+  stickyRef,
+  runwayCollapsed,
+  onRunwayHeightChange,
+  onCollapse,
+}: LookbookProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const [metrics, setMetrics] = useState({
     blockHeight: 980,
     maxScrollLeft: 2200,
   });
-  const [runwayCollapsed, setRunwayCollapsed] = useState(false);
 
   const slideCompletedRef = useRef(false);
-  const runwayCollapsedRef = useRef(false);
-  const pendingTargetScrollYRef = useRef<number | null>(null);
+  const runwayCollapsedRef = useRef(runwayCollapsed);
   const collapseTimerRef = useRef<number | null>(null);
   const isTouchingPageRef = useRef(false);
   const lastScrollYRef = useRef(0);
@@ -45,6 +45,12 @@ export function ArchiveAndLookbook({
   const lastProgrammaticLeftRef = useRef(0);
   const userInteractingRef = useRef(false);
   const interactTimerRef = useRef<number | null>(null);
+
+  const onRunwayHeightChangeRef = useRef(onRunwayHeightChange);
+  const onCollapseRef = useRef(onCollapse);
+  onRunwayHeightChangeRef.current = onRunwayHeightChange;
+  onCollapseRef.current = onCollapse;
+  runwayCollapsedRef.current = runwayCollapsed;
 
   const touchStateRef = useRef<{
     active: boolean;
@@ -98,16 +104,21 @@ export function ArchiveAndLookbook({
 
     // Precompute exact scrollY BEFORE React shrinks runway height so browser
     // auto-clamping at document bottom never causes a double shift.
-    pendingTargetScrollYRef.current =
+    const targetScrollY =
       shift > 0.5 ? Math.max(0, window.scrollY - shift) : null;
-    if (shift > 0.5 && dragStateRef.current.active && dragStateRef.current.axis === 'y') {
+    if (
+      shift > 0.5 &&
+      dragStateRef.current.active &&
+      dragStateRef.current.axis === 'y'
+    ) {
       dragStateRef.current.startScrollY = Math.max(
         0,
         dragStateRef.current.startScrollY - shift
       );
     }
+
     runwayCollapsedRef.current = true;
-    setRunwayCollapsed(true);
+    onCollapseRef.current(targetScrollY);
   };
 
   const scheduleCollapse = (delayMs = COLLAPSE_SETTLE_MS) => {
@@ -122,14 +133,6 @@ export function ArchiveAndLookbook({
       }
     }, delayMs);
   };
-
-  // Synchronously adjust scrollY before browser paint when collapsing the sticky runway
-  useLayoutEffect(() => {
-    if (!runwayCollapsed || pendingTargetScrollYRef.current === null) return;
-    const targetY = pendingTargetScrollYRef.current;
-    pendingTargetScrollYRef.current = null;
-    scrollWindowInstant(targetY);
-  }, [runwayCollapsed]);
 
   // Track active touches globally so runway collapse never interrupts iOS momentum gestures
   useEffect(() => {
@@ -177,6 +180,9 @@ export function ArchiveAndLookbook({
           ? prev
           : { blockHeight, maxScrollLeft }
       );
+      onRunwayHeightChangeRef.current(
+        blockHeight + Math.round(maxScrollLeft * SCROLL_RATIO)
+      );
     };
 
     measure();
@@ -189,10 +195,7 @@ export function ArchiveAndLookbook({
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
-
-  const extraRunway = Math.round(metrics.maxScrollLeft * SCROLL_RATIO);
-  const runwayHeight = metrics.blockHeight + extraRunway;
+  }, [stickyRef]);
 
   // One-time scroll-linked horizontal slide: once completed, stays unlocked permanently
   useEffect(() => {
@@ -263,7 +266,7 @@ export function ArchiveAndLookbook({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [metrics, runwayCollapsed]);
+  }, [metrics, runwayCollapsed, runwayRef]);
 
   // Keep vertical progress synced ONLY during deliberate horizontal swipe/drag before one-time completion
   const handleHorizontalScroll = () => {
@@ -465,89 +468,37 @@ export function ArchiveAndLookbook({
   };
 
   return (
-    <>
-      <div className="relative w-full bg-white pb-[68px]">
-        <HeroWelcomeMarquee visible={welcomePassed} />
-        <ArchiveSection />
-      </div>
-
-      <div
-        ref={runwayRef}
-        data-sticky-runway={runwayCollapsed ? undefined : ''}
-        className="relative w-full bg-white"
-        style={runwayCollapsed ? undefined : { height: `${runwayHeight}px` }}
-      >
+    <div
+      ref={scrollerRef}
+      onScroll={handleHorizontalScroll}
+      onWheel={handleWheel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onLostPointerCapture={handlePointerEnd}
+      onDragStart={(e) => e.preventDefault()}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto overflow-y-hidden px-[12px] select-none active:cursor-grabbing touch-manipulation"
+    >
+      {LOOKBOOK_PHOTOS.map((photo) => (
         <div
-          ref={stickyRef}
-          data-sticky-content={runwayCollapsed ? undefined : ''}
-          className={`w-full bg-white ${
-            runwayCollapsed ? '' : 'sticky top-[68px]'
-          }`}
+          key={photo.id}
+          className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
         >
-          {/* Top of ABOUT Section: Heading + Large Mobile-Width Slide Gallery + Static Pink Logo */}
-          <section
-            id="about"
-            aria-labelledby="about-heading"
-            className="w-full bg-white pt-[28px] pb-[24px] scroll-mt-[68px]"
-          >
-            <Reveal delay={0}>
-              <h2
-                id="about-heading"
-                className="font-sf mb-[22px] text-center text-[17px] font-medium tracking-[0.06em] text-black"
-              >
-                ABOUT
-              </h2>
-            </Reveal>
-
-            <div
-              ref={scrollerRef}
-              onScroll={handleHorizontalScroll}
-              onWheel={handleWheel}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerEnd}
-              onPointerCancel={handlePointerEnd}
-              onLostPointerCapture={handlePointerEnd}
-              onDragStart={(e) => e.preventDefault()}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              onTouchCancel={handleTouchEnd}
-              className="no-scrollbar flex w-full cursor-grab flex-nowrap gap-[12px] overflow-x-auto overflow-y-hidden px-[12px] select-none active:cursor-grabbing touch-manipulation"
-            >
-              {LOOKBOOK_PHOTOS.map((photo) => (
-                <div
-                  key={photo.id}
-                  className="aspect-[346/400] w-[86%] shrink-0 overflow-hidden bg-[#f2f2f2]"
-                >
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="pointer-events-none h-full w-full object-cover object-center select-none"
-                    draggable={false}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Static Pink Stretched Giorno Logo visible cleanly below the pinned slide */}
-            <Reveal delay={130} yOffset={24} className="mt-[32px]">
-              <div className="flex items-center justify-center">
-                <img
-                  src="/images/logo-stretched.png"
-                  alt="Giorno"
-                  className="h-[38px] w-auto object-contain select-none"
-                  draggable={false}
-                />
-              </div>
-            </Reveal>
-          </section>
-
-          <AboutSection />
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none h-full w-full object-cover object-center select-none"
+            draggable={false}
+          />
         </div>
-      </div>
-    </>
+      ))}
+    </div>
   );
 }
