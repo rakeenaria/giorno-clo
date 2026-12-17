@@ -1,60 +1,89 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 const HERO_TITLE = "WELCOME TO GIORNO'S ARCHIVE VAULT";
+const HERO_MARQUEE_ITEMS = [
+  HERO_TITLE,
+  'TAP ANY PIECE TO FLIP FRONT & BACK',
+] as const;
 const NAVBAR_HEIGHT = 68;
-const START_DELAY_MS = 220;
-const CHAR_INTERVAL_MS = 52;
-const CARET_LINGER_MS = 1050;
+const BASE_SLOT_STEPS = 6;
+const WORD_EXTRA_STEPS = 4;
+const BASE_SLOT_DURATION_MS = 680;
+const WORD_DURATION_STEP_MS = 420;
+const ALPHA_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const PUNCT_POOL = "'.:!|";
 
 interface CharEntry {
   char: string;
   index: number;
+  reel: string[];
 }
 
 interface WordGroup {
   chars: CharEntry[];
+  steps: number;
+  durationMs: number;
   hasTrailingSpace: boolean;
+}
+
+function buildReel(target: string, seqIdx: number, steps: number): string[] {
+  const pool = ALPHA_POOL.includes(target) ? ALPHA_POOL : PUNCT_POOL;
+  const reel: string[] = [target];
+  let seed = (seqIdx + 1) * 17 + target.charCodeAt(0) * 13;
+
+  for (let s = 1; s <= steps; s++) {
+    seed = (seed * 31 + 7 + s * 11) % 997;
+    let pick = pool[seed % pool.length];
+    if (pick === reel[s - 1]) {
+      pick = pool[(seed + 1) % pool.length];
+    }
+    reel.push(pick);
+  }
+
+  return reel;
 }
 
 const WORD_GROUPS: WordGroup[] = (() => {
   const words = HERO_TITLE.split(' ');
   const groups: WordGroup[] = [];
   let cursor = 0;
+  let seqIdx = 0;
 
   words.forEach((word, wordIdx) => {
-    const chars: CharEntry[] = Array.from(word).map((char) => ({
-      char,
-      index: cursor++,
-    }));
+    const steps = BASE_SLOT_STEPS + wordIdx * WORD_EXTRA_STEPS;
+    const durationMs = BASE_SLOT_DURATION_MS + wordIdx * WORD_DURATION_STEP_MS;
+    const chars: CharEntry[] = Array.from(word).map((char) => {
+      const entry: CharEntry = {
+        char,
+        index: cursor++,
+        reel: buildReel(char, seqIdx, steps),
+      };
+      seqIdx++;
+      return entry;
+    });
     const hasTrailingSpace = wordIdx < words.length - 1;
     if (hasTrailingSpace) cursor++;
-    groups.push({ chars, hasTrailingSpace });
+    groups.push({ chars, steps, durationMs, hasTrailingSpace });
   });
 
   return groups;
 })();
 
-function TypingCaret({ fading }: { fading: boolean }) {
-  return (
-    <span aria-hidden="true" className="relative inline-block w-0 align-baseline">
-      <span
-        className={`absolute -bottom-[2px] left-[1px] inline-block h-[0.94em] w-[2px] bg-white transition-opacity duration-300 ${
-          fading ? 'opacity-0' : 'animate-hero-caret'
-        }`}
-      />
-    </span>
-  );
-}
-
 function HeroMarqueeTrack() {
   return (
     <div className="flex shrink-0 items-center whitespace-nowrap">
-      {[0, 1].map((idx) => (
+      {HERO_MARQUEE_ITEMS.map((text, idx) => (
         <span
           key={idx}
-          className="font-sf pr-[36px] text-[18px] leading-none font-regular tracking-[-0.02em] text-white"
+          className="font-sf inline-flex items-center text-[14px] leading-none font-regular tracking-[-0.02em] text-white"
         >
-          {HERO_TITLE}
+          <span>{text}</span>
+          <span
+            aria-hidden="true"
+            className="px-[22px] text-[13px] leading-none text-white/85"
+          >
+            ✦
+          </span>
         </span>
       ))}
     </div>
@@ -86,43 +115,27 @@ interface HeroProps {
 }
 
 export function Hero({ onWelcomePassedChange }: HeroProps) {
-  const [typedCount, setTypedCount] = useState(0);
-  const [caretFading, setCaretFading] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const welcomeRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTypedCount(HERO_TITLE.length);
-      setCaretFading(true);
+      setReducedMotion(true);
+      setSettled(true);
       return;
     }
 
-    let intervalId: number | null = null;
-    let fadeTimerId: number | null = null;
-
-    const startTimerId = window.setTimeout(() => {
-      intervalId = window.setInterval(() => {
-        setTypedCount((prev) => {
-          const next = prev + 1;
-          if (next >= HERO_TITLE.length) {
-            if (intervalId !== null) {
-              window.clearInterval(intervalId);
-              intervalId = null;
-            }
-            fadeTimerId = window.setTimeout(() => {
-              setCaretFading(true);
-            }, CARET_LINGER_MS);
-            return HERO_TITLE.length;
-          }
-          return next;
-        });
-      }, CHAR_INTERVAL_MS);
-    }, START_DELAY_MS);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setSettled(true);
+      });
+    });
 
     return () => {
-      window.clearTimeout(startTimerId);
-      if (intervalId !== null) window.clearInterval(intervalId);
-      if (fadeTimerId !== null) window.clearTimeout(fadeTimerId);
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
     };
   }, []);
 
@@ -167,36 +180,53 @@ export function Hero({ onWelcomePassedChange }: HeroProps) {
           <h1
             ref={welcomeRef}
             aria-label={HERO_TITLE}
-            className="font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-regular tracking-[-0.03em] text-white text-balance"
+            className={`font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-regular tracking-[-0.03em] text-white text-balance transition-opacity duration-200 ${
+              settled ? 'opacity-100' : 'opacity-0'
+            }`}
           >
-            {WORD_GROUPS.map((group, groupIdx) => {
-              const lastCharIndex = group.chars[group.chars.length - 1].index;
-              return (
-                <Fragment key={groupIdx}>
-                  <span className="inline-block whitespace-nowrap">
-                    {group.chars.map(({ char, index }) => (
-                      <Fragment key={index}>
-                        {typedCount === index && (
-                          <TypingCaret fading={caretFading} />
-                        )}
+            {WORD_GROUPS.map((group, groupIdx) => (
+              <Fragment key={groupIdx}>
+                <span className="inline-block whitespace-nowrap">
+                  {group.chars.map(({ char, index, reel }) => {
+                    const startOffsetPct = (group.steps / reel.length) * 100;
+                    return (
+                      <span
+                        key={index}
+                        aria-hidden="true"
+                        className="relative inline-block h-[1.14em] overflow-hidden align-top leading-[1.14em]"
+                      >
+                        <span className="invisible">{char}</span>
                         <span
-                          aria-hidden="true"
-                          className={
-                            index < typedCount ? 'opacity-100' : 'opacity-0'
-                          }
+                          className="absolute inset-x-0 top-0 flex flex-col items-center will-change-transform"
+                          style={{
+                            transform: settled
+                              ? 'translate3d(0, 0%, 0)'
+                              : `translate3d(0, -${startOffsetPct}%, 0)`,
+                            transitionProperty: 'transform',
+                            transitionDuration:
+                              settled && !reducedMotion
+                                ? `${group.durationMs}ms`
+                                : '0ms',
+                            transitionTimingFunction:
+                              'cubic-bezier(0.16, 1.06, 0.3, 1)',
+                          }}
                         >
-                          {char}
+                          {reel.map((glyph, glyphIdx) => (
+                            <span
+                              key={glyphIdx}
+                              className="block h-[1.14em] leading-[1.14em]"
+                            >
+                              {glyph}
+                            </span>
+                          ))}
                         </span>
-                      </Fragment>
-                    ))}
-                    {typedCount === lastCharIndex + 1 && (
-                      <TypingCaret fading={caretFading} />
-                    )}
-                  </span>
-                  {group.hasTrailingSpace ? ' ' : null}
-                </Fragment>
-              );
-            })}
+                      </span>
+                    );
+                  })}
+                </span>
+                {group.hasTrailingSpace ? ' ' : null}
+              </Fragment>
+            ))}
           </h1>
         </div>
       </div>
