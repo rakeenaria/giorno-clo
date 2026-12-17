@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sf: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+  --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif;
   --font-archivo: "Archivo", sans-serif;
   --font-mono-jb: "JetBrains Mono", monospace;
 }
@@ -25,7 +25,7 @@
   @media (max-width: 480px) {
     html,
     body {
-      background-color: #ffffff;
+      background-color: #000000;
     }
   }
 }

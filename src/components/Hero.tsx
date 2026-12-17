@@ -75,7 +75,7 @@ function HeroMarqueeTrack() {
       {HERO_MARQUEE_ITEMS.map((text, idx) => (
         <span
           key={idx}
-          className="font-sf inline-flex items-center text-[14px] leading-none font-regular tracking-[-0.02em] text-white"
+          className="font-sf inline-flex items-center text-[14px] leading-none font-medium tracking-[-0.02em] text-white"
         >
           <span>{text}</span>
           <span
@@ -180,7 +180,7 @@ export function Hero({ onWelcomePassedChange }: HeroProps) {
           <h1
             ref={welcomeRef}
             aria-label={HERO_TITLE}
-            className={`font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-regular tracking-[-0.03em] text-white text-balance transition-opacity duration-200 ${
+            className={`font-sf max-w-[310px] text-center text-[26px] leading-[1.14] font-medium tracking-[-0.03em] text-white text-balance transition-opacity duration-200 ${
               settled ? 'opacity-100' : 'opacity-0'
             }`}
           >

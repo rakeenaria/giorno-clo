@@ -459,7 +459,7 @@ export function ArchiveSection() {
           onLostPointerCapture={handlePointerUp}
           onClickCapture={handleListClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          className={`no-scrollbar relative flex w-full flex-nowrap items-start gap-[12px] overflow-x-auto px-[12px] select-none touch-pan-x snap-x snap-mandatory ${
+          className={`no-scrollbar relative flex w-full flex-nowrap items-start gap-[12px] overflow-x-auto overflow-y-hidden px-[12px] select-none touch-manipulation snap-x snap-mandatory ${
             isDragging ? 'cursor-grabbing [&_*]:cursor-grabbing' : 'cursor-grab'
           }`}
         >

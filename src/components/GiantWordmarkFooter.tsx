@@ -19,7 +19,7 @@ function WordmarkTrack() {
 
 export function GiantWordmarkFooter() {
   return (
-    <footer className="w-full overflow-hidden bg-black text-white">
+    <footer className="w-full overflow-hidden bg-black pb-[env(safe-area-inset-bottom)] text-white">
       {/* Next Drop Notice & Instagram CTA above GIORNO™ */}
       <div className="px-[24px] pt-[40px] pb-[14px]">
         <Reveal delay={0} yOffset={24}>

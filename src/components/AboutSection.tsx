@@ -4,16 +4,15 @@ import { Reveal } from './Reveal';
 const TOTAL_CARDS = 5;
 const STEP_DEG = 10;
 const SPREAD_STEP_MS = 20;
+const NAVBAR_HEIGHT = 68;
+const CARD_COLLAPSE_DELAY_MS = 220;
 const CARD_INDICES_BACK_TO_FRONT = [4, 3, 2, 1, 0] as const;
 
-interface AboutSectionProps {
-  slideFinished?: boolean;
-}
-
-export function AboutSection({ slideFinished = false }: AboutSectionProps) {
+export function AboutSection() {
   const [cardCount, setCardCount] = useState<number>(TOTAL_CARDS);
+  const cardDeckRef = useRef<HTMLButtonElement>(null);
   const timersRef = useRef<number[]>([]);
-  const prevSlideFinishedRef = useRef(slideFinished);
+  const hasAutoCollapsedRef = useRef(false);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -21,20 +20,50 @@ export function AboutSection({ slideFinished = false }: AboutSectionProps) {
   };
 
   useEffect(() => {
-    if (prevSlideFinishedRef.current !== slideFinished) {
-      prevSlideFinishedRef.current = slideFinished;
-      clearTimers();
-      setCardCount(slideFinished ? 1 : TOTAL_CARDS);
-    }
-  }, [slideFinished]);
+    const el = cardDeckRef.current;
+    if (!el || hasAutoCollapsedRef.current) return;
 
-  useEffect(() => {
+    const availableHeight = Math.max(120, window.innerHeight - NAVBAR_HEIGHT - 32);
+    const elHeight = el.offsetHeight || 251;
+    const requiredRatio = Math.min(
+      0.98,
+      Math.max(0.5, (availableHeight - 8) / elHeight)
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            !hasAutoCollapsedRef.current &&
+            entry.isIntersecting &&
+            entry.intersectionRatio >= requiredRatio
+          ) {
+            hasAutoCollapsedRef.current = true;
+            observer.disconnect();
+            const id = window.setTimeout(() => {
+              setCardCount(1);
+            }, CARD_COLLAPSE_DELAY_MS);
+            timersRef.current.push(id);
+            break;
+          }
+        }
+      },
+      {
+        // Account for sticky 68px navbar at top and ~32px clearance for rotated fanned card bottom corners
+        rootMargin: `-${NAVBAR_HEIGHT}px 0px -32px 0px`,
+        threshold: [requiredRatio, 0.98, 1],
+      }
+    );
+
+    observer.observe(el);
     return () => {
+      observer.disconnect();
       clearTimers();
     };
   }, []);
 
   const handleCardClick = () => {
+    hasAutoCollapsedRef.current = true;
     clearTimers();
 
     if (cardCount === 1) {
@@ -78,6 +107,7 @@ export function AboutSection({ slideFinished = false }: AboutSectionProps) {
       <Reveal delay={90} className="relative z-10 mt-[38px]">
         <div className="flex justify-center">
           <button
+            ref={cardDeckRef}
             type="button"
             onClick={handleCardClick}
             aria-label={`Giorno Joker card deck (${cardCount} of ${TOTAL_CARDS})`}
@@ -88,6 +118,8 @@ export function AboutSection({ slideFinished = false }: AboutSectionProps) {
               src="/images/joker-card.webp"
               alt=""
               aria-hidden="true"
+              width={640}
+              height={924}
               className="invisible block h-auto w-full select-none"
               draggable={false}
             />

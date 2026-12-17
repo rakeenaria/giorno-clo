@@ -95,7 +95,7 @@ export function Navbar() {
         <a
           href="#archive"
           onClick={(e) => handleNavClick(e, 'archive')}
-          className="font-sf text-[10.5px] font-regular tracking-[-0.05em] text-white transition-opacity active:opacity-60"
+          className="font-sf text-[10.5px] font-medium tracking-[-0.05em] text-white transition-opacity active:opacity-60"
         >
           ARCHIVE
         </a>
@@ -125,7 +125,7 @@ export function Navbar() {
         <a
           href="#about"
           onClick={(e) => handleNavClick(e, 'about')}
-          className="font-sf text-[10.5px] font-regular tracking-[-0.05em] text-white transition-opacity active:opacity-60"
+          className="font-sf text-[10.5px] font-medium tracking-[-0.05em] text-white transition-opacity active:opacity-60"
         >
           ABOUT
         </a>
